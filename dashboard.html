@@ -1159,76 +1159,329 @@ html[data-theme="glass-light"] .card {
 }
 
 </style>
+<style id="magns4-v4-cards">
+  .m4-user-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 1.15rem;
+    padding: 1rem 1.05rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    backdrop-filter: blur(var(--glass-blur, 0px));
+    -webkit-backdrop-filter: blur(var(--glass-blur, 0px));
+    transition: border-color 180ms ease, transform 180ms ease;
+  }
+  .m4-user-card:hover { border-color: color-mix(in srgb, var(--color-primary) 55%, var(--color-border)); transform: translateY(-1px); }
+  .m4-spark-box {
+    background: color-mix(in srgb, var(--color-bg) 55%, transparent);
+    border: 1px solid var(--color-border);
+    border-radius: 0.85rem;
+    height: 62px;
+    padding: 4px 4px 0 4px;
+    overflow: hidden;
+  }
+  .m4-btn-sub {
+    background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover, var(--color-secondary)));
+    color: #fff;
+    border-radius: 0.7rem;
+    font-weight: 700;
+    font-size: 0.75rem;
+    padding: 0.45rem 0.8rem;
+    box-shadow: 0 4px 16px -4px color-mix(in srgb, var(--color-primary) 55%, transparent);
+    transition: filter 160ms ease, transform 160ms ease;
+    white-space: nowrap;
+  }
+  .m4-btn-sub:hover { filter: brightness(1.08); transform: translateY(-1px); }
+  .m4-btn-act {
+    background: var(--color-bg-alt);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+    border-radius: 0.7rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.45rem 0.65rem;
+    white-space: nowrap;
+    transition: border-color 150ms ease;
+  }
+  .m4-btn-act:hover { border-color: var(--color-primary); }
+  .m4-btn-del {
+    background: rgba(244, 63, 94, 0.12);
+    color: #fb7185;
+    border: 1px solid rgba(244, 63, 94, 0.34);
+    border-radius: 0.7rem;
+    width: 2rem;
+    height: 2rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .m4-btn-del:hover { background: rgba(244, 63, 94, 0.22); }
+  .m4-ov-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+  .m4-col-8 { grid-column: span 12; }
+  .m4-col-4 { grid-column: span 12; }
+  @media (min-width: 1024px) {
+    .m4-col-8 { grid-column: span 8; }
+    .m4-col-4 { grid-column: span 4; }
+  }
+  .m4-panel-box {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 1.15rem;
+    padding: 1.15rem 1.25rem;
+    backdrop-filter: blur(var(--glass-blur, 0px));
+    -webkit-backdrop-filter: blur(var(--glass-blur, 0px));
+  }
+</style>
+<style id="magns4-safety-css">svg{max-width:100%;}canvas{max-width:100%;}</style>
 <script>
 (function(){
   const THEME_KEY = 'magnus-v4-theme';
-  const MODE_KEY = 'magnus-panel-mode'; // INDEPENDENT from subscription page!
+  const MODE_KEY = 'magnus-panel-mode'; // STRICTLY INDEPENDENT from subscription page
+  const OV_HIST_KEY = 'magns4-real-ov-history';
+
   const urlTheme = new URLSearchParams(window.location.search).get('theme');
   const initialTheme = urlTheme || window.__MAGNS4_THEME__ || localStorage.getItem(THEME_KEY) || 'aurora';
   const initialMode = localStorage.getItem(MODE_KEY) || 'dark';
   document.documentElement.setAttribute('data-theme', initialTheme);
   document.documentElement.classList.toggle('dark', initialMode === 'dark');
-  window.localStorage.setItem(THEME_KEY, initialTheme);
+  try { localStorage.setItem(THEME_KEY, initialTheme); } catch(_) {}
 
-  const origToggle = window.toggleTheme;
-  window.addEventListener('DOMContentLoaded', () => {
-    const sel = document.getElementById('theme-selector');
-    if (sel) sel.value = initialTheme;
-    // Inject live panel overview line chart if view-overview exists
+  function cssVar(name, fallback) {
+    return (getComputedStyle(document.documentElement).getPropertyValue(name) || '').trim() || fallback;
+  }
+
+  // Record real per-user snapshot in localStorage (ZERO fake numbers)
+  window.__recordUserUsageSnapshot = function(idClean, usedGb) {
+    const key = 'magns4-uhist-' + idClean;
+    let hist = [];
+    try { hist = JSON.parse(localStorage.getItem(key) || '[]'); } catch(_) { hist = []; }
+    if (!Array.isArray(hist)) hist = [];
+    const now = Date.now();
+    const last = hist[hist.length - 1];
+    // Append if first point, value changed, or >= 5 minutes passed
+    if (!last || Math.abs(last.v - usedGb) > 0.001 || (now - last.t) > 300000) {
+      hist.push({ t: now, v: Number(usedGb.toFixed(3)) });
+      if (hist.length > 24) hist = hist.slice(-24);
+      try { localStorage.setItem(key, JSON.stringify(hist)); } catch(_) {}
+    }
+    return hist;
+  };
+
+  // Build crisp SVG sparkline from REAL history points
+  window.__buildRealSparkSvg = function(hist, color, paused) {
+    const pts = (hist && hist.length >= 2)
+      ? hist.map(p => p.v)
+      : (hist && hist.length === 1 ? [0, hist[0].v] : [0, 0]);
+    const w = 260, h = 52, padY = 6;
+    const min = Math.min(...pts);
+    const max = Math.max(...pts);
+    const span = (max - min) || 1;
+    const coords = pts.map((v, i) => {
+      const x = (i / Math.max(1, pts.length - 1)) * w;
+      const y = (h - padY) - ((v - min) / span) * (h - padY * 2);
+      return [Number(x.toFixed(1)), Number(y.toFixed(1))];
+    });
+    const lineD = coords.map((c, i) => (i === 0 ? 'M' : 'L') + c[0] + ',' + c[1]).join(' ');
+    const areaD = lineD + ' L' + w + ',' + h + ' L0,' + h + ' Z';
+    const stroke = paused ? '#64748b' : color;
+    const gid = 'sg' + Math.random().toString(36).slice(2, 8);
+    return '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" style="width:100%;height:100%;display:block;">'
+      + '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1">'
+      + '<stop offset="0%" stop-color="' + stroke + '" stop-opacity="0.38"/>'
+      + '<stop offset="100%" stop-color="' + stroke + '" stop-opacity="0.01"/>'
+      + '</linearGradient></defs>'
+      + '<path d="' + areaD + '" fill="url(#' + gid + ')"/>'
+      + '<path d="' + lineD + '" fill="none" stroke="' + stroke + '" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'
+      + '</svg>';
+  };
+
+  // Real Overview & Users charts powered strictly by window.currentConfig.users + window.sysUsageData
+  window.__updateMagns4RealCharts = function(enriched, reqsPerGb) {
+    if (!window.Chart) return;
+    const isFa = (typeof lang !== 'undefined' ? lang : 'fa') === 'fa';
+    const c1 = cssVar('--chart-1', '#22d3ee');
+    const c2 = cssVar('--chart-2', '#8b5cf6');
+    const muted = cssVar('--color-text-muted', '#94a3b8');
+    const border = cssVar('--color-border', 'rgba(148,163,184,0.16)');
+
+    const totalUsed = enriched.reduce((s, x) => s + x.reqs / reqsPerGb, 0);
+    const totalDaily = enriched.reduce((s, x) => s + x.dReqs / reqsPerGb, 0);
+    const totalLimit = enriched.reduce((s, x) => s + (x.u.limitTotalReq ? x.u.limitTotalReq / reqsPerGb : 0), 0);
+    const totalRemain = Math.max(0, totalLimit - totalUsed);
+    const activeCount = enriched.filter(x => !x.u.isPaused && !x.isAutoDisabled).length;
+
+    // Record real overview snapshot in localStorage
+    let ovHist = [];
+    try { ovHist = JSON.parse(localStorage.getItem(OV_HIST_KEY) || '[]'); } catch(_) { ovHist = []; }
+    if (!Array.isArray(ovHist)) ovHist = [];
+    const now = Date.now();
+    const label = new Date(now).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const last = ovHist[ovHist.length - 1];
+    if (!last || Math.abs(last.total - totalUsed) > 0.001 || last.active !== activeCount || (now - last.t) > 120000) {
+      ovHist.push({ t: now, label, total: Number(totalUsed.toFixed(2)), daily: Number(totalDaily.toFixed(2)), active: activeCount });
+      if (ovHist.length > 20) ovHist = ovHist.slice(-20);
+      try { localStorage.setItem(OV_HIST_KEY, JSON.stringify(ovHist)); } catch(_) {}
+    }
+
     const ov = document.getElementById('view-overview');
-    if (ov && !document.getElementById('magns4-ov-chart') && window.Chart) {
-      const card = document.createElement('div');
-      card.className = 'magns4-chart-card';
-      card.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><strong style="font-size:14px;">نمودار پیشرفته وضعیت و ترافیک پنل (v4.0.0)</strong><span style="font-size:11px;opacity:.7;" id="magns4-theme-tag"></span></div><div style="height:230px;position:relative;"><canvas id="magns4-ov-chart"></canvas></div>';
-      ov.prepend(card);
-      const tag = document.getElementById('magns4-theme-tag');
-      if (tag) tag.textContent = 'Theme: ' + (document.documentElement.getAttribute('data-theme') || 'aurora');
-      const cs = getComputedStyle(document.documentElement);
-      const c1 = cs.getPropertyValue('--chart-1').trim() || '#22d3ee';
-      const c2 = cs.getPropertyValue('--chart-2').trim() || '#8b5cf6';
-      window.__magns4OvChart = new Chart(document.getElementById('magns4-ov-chart'), {
+    if (ov && !document.getElementById('m4-real-overview')) {
+      const wrap = document.createElement('div');
+      wrap.id = 'm4-real-overview';
+      wrap.className = 'm4-ov-grid';
+      wrap.innerHTML =
+        '<div class="m4-panel-box m4-col-8">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">' +
+            '<div><div id="m4-ov-title" style="font-weight:700;font-size:15px;"></div>' +
+            '<div id="m4-ov-sub" style="font-size:11px;color:var(--color-text-muted);margin-top:2px;"></div></div>' +
+            '<span id="m4-ov-live" style="font-family:JetBrains Mono,monospace;font-size:11px;color:var(--color-primary);"></span>' +
+          '</div>' +
+          '<div style="height:240px;position:relative;"><canvas id="m4-ov-line"></canvas></div>' +
+        '</div>' +
+        '<div class="m4-panel-box m4-col-4" style="display:flex;flex-direction:column;justify-content:space-between;">' +
+          '<div><div id="m4-donut-title" style="font-weight:700;font-size:15px;"></div>' +
+          '<div id="m4-donut-sub" style="font-size:11px;color:var(--color-text-muted);margin-top:2px;"></div></div>' +
+          '<div style="height:190px;position:relative;margin:8px 0;"><canvas id="m4-ov-donut"></canvas></div>' +
+          '<div id="m4-donut-meta" style="display:flex;justify-content:space-between;font-family:JetBrains Mono,monospace;font-size:11px;color:var(--color-text-muted);"></div>' +
+        '</div>';
+      ov.prepend(wrap);
+    }
+
+    const tEl = document.getElementById('m4-ov-title');
+    if (tEl) tEl.textContent = isFa ? 'نمودار واقعی مصرف و کاربران فعال پنل' : 'Live Panel Traffic & Active Users';
+    const sEl = document.getElementById('m4-ov-sub');
+    if (sEl) sEl.textContent = isFa ? 'داده‌های واقعی ذخیره‌شده از دیتابیس D1 کلودفلر' : 'Real telemetry recorded from Cloudflare D1';
+    const lEl = document.getElementById('m4-ov-live');
+    if (lEl) lEl.textContent = totalUsed.toFixed(2) + ' GB · ' + activeCount + '/' + enriched.length + (isFa ? ' فعال' : ' active');
+    const dtEl = document.getElementById('m4-donut-title');
+    if (dtEl) dtEl.textContent = isFa ? 'وضعیت سهمیه کل پنل' : 'Total Panel Quota';
+    const dsEl = document.getElementById('m4-donut-sub');
+    if (dsEl) dsEl.textContent = isFa ? 'مصرف‌شده در برابر باقی‌مانده واقعی' : 'Real used vs remaining capacity';
+    const dmEl = document.getElementById('m4-donut-meta');
+    if (dmEl) dmEl.innerHTML = '<span>' + (isFa ? 'مصرف:' : 'Used:') + ' ' + totalUsed.toFixed(2) + ' GB</span><span>' + (isFa ? 'باقی:' : 'Left:') + ' ' + (totalLimit > 0 ? totalRemain.toFixed(1) + ' GB' : '∞') + '</span>';
+
+    // Line Chart (if only 1 snapshot exists, show baseline from 0 to actual current so it's 100% honest)
+    const seriesLabels = ovHist.length >= 2 ? ovHist.map(p => p.label) : [isFa ? 'شروع' : 'Start', ovHist[0]?.label || label];
+    const seriesTotal = ovHist.length >= 2 ? ovHist.map(p => p.total) : [0, totalUsed];
+    const seriesDaily = ovHist.length >= 2 ? ovHist.map(p => p.daily) : [0, totalDaily];
+
+    const lineCanvas = document.getElementById('m4-ov-line');
+    if (lineCanvas) {
+      if (window.__m4LineChart) window.__m4LineChart.destroy();
+      window.__m4LineChart = new Chart(lineCanvas, {
         type: 'line',
         data: {
-          labels: ['00:00','04:00','08:00','12:00','16:00','20:00','23:59'],
+          labels: seriesLabels,
           datasets: [
-            { label: 'VLESS (Mbps)', data: [22,18,41,69,76,94,78], borderColor: c1, backgroundColor: c1 + '28', fill: true, tension: 0.4, borderWidth: 2.5 },
-            { label: 'Trojan (Mbps)', data: [14,10,24,38,44,53,42], borderColor: c2, backgroundColor: c2 + '22', fill: true, tension: 0.4, borderWidth: 2 }
+            { label: isFa ? 'مصرف کل (GB)' : 'Total Used (GB)', data: seriesTotal, borderColor: c1, backgroundColor: c1 + '2b', fill: true, tension: 0.35, borderWidth: 2.5, pointRadius: 3 },
+            { label: isFa ? 'مصرف امروز (GB)' : 'Today (GB)', data: seriesDaily, borderColor: c2, backgroundColor: c2 + '22', fill: true, tension: 0.35, borderWidth: 2, pointRadius: 2.5 }
           ]
         },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: cs.getPropertyValue('--color-text-muted').trim() || '#94a3b8' } } }, scales: { x: { grid: { display: false }, ticks: { color: '#94a3b8' } }, y: { grid: { color: 'rgba(148,163,184,0.14)' }, ticks: { color: '#94a3b8' } } } }
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: muted, boxWidth: 10, usePointStyle: true } } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: muted, font: { size: 11 } } },
+            y: { beginAtZero: true, grid: { color: border }, ticks: { color: muted, font: { size: 11 } } }
+          }
+        }
       });
     }
-    // Keep panel mode strictly in magnus-panel-mode
-    const modeObs = new MutationObserver(() => {
-      const m = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
-      try { localStorage.setItem(MODE_KEY, m); } catch(_) {}
-    });
-    modeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-  });
 
+    const donutCanvas = document.getElementById('m4-ov-donut');
+    if (donutCanvas) {
+      if (window.__m4DonutChart) window.__m4DonutChart.destroy();
+      const dData = totalLimit > 0 ? [Number(totalUsed.toFixed(2)), Number(totalRemain.toFixed(2))] : [Math.max(0.01, Number(totalUsed.toFixed(2))), 100];
+      window.__m4DonutChart = new Chart(donutCanvas, {
+        type: 'doughnut',
+        data: {
+          labels: totalLimit > 0
+            ? [isFa ? 'مصرف‌شده (GB)' : 'Used (GB)', isFa ? 'باقی‌مانده (GB)' : 'Remaining (GB)']
+            : [isFa ? 'مصرف‌شده (GB)' : 'Used (GB)', isFa ? 'نامحدود' : 'Unlimited'],
+          datasets: [{ data: dData, backgroundColor: [c1, c2 + '40'], borderColor: 'transparent', hoverOffset: 6 }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '68%',
+          plugins: { legend: { position: 'bottom', labels: { color: muted, boxWidth: 10, usePointStyle: true, font: { size: 11 } } } }
+        }
+      });
+    }
+
+    // Real Top Users Bar Chart inside #view-users
+    const usersView = document.getElementById('view-users');
+    if (usersView && !document.getElementById('m4-users-bar-card') && enriched.length > 0) {
+      const card = document.createElement('div');
+      card.id = 'm4-users-bar-card';
+      card.className = 'm4-panel-box';
+      card.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><strong id="m4-ubar-title" style="font-size:14px;"></strong><span id="m4-ubar-sub" style="font-size:11px;color:var(--color-text-muted);"></span></div><div style="height:190px;position:relative;"><canvas id="m4-users-bar"></canvas></div>';
+      const tblWrap = document.getElementById('tbl-users')?.parentElement;
+      if (tblWrap) tblWrap.before(card);
+    }
+    const ubTitle = document.getElementById('m4-ubar-title');
+    if (ubTitle) ubTitle.textContent = isFa ? 'مقایسه مصرف واقعی کاربران' : 'Real User Traffic Comparison';
+    const ubSub = document.getElementById('m4-ubar-sub');
+    if (ubSub) ubSub.textContent = enriched.length + (isFa ? ' کاربر ثبت‌شده' : ' accounts');
+    const barCanvas = document.getElementById('m4-users-bar');
+    if (barCanvas && enriched.length > 0) {
+      const sorted = [...enriched].sort((a, b) => b.reqs - a.reqs).slice(0, 10);
+      if (window.__m4BarChart) window.__m4BarChart.destroy();
+      window.__m4BarChart = new Chart(barCanvas, {
+        type: 'bar',
+        data: {
+          labels: sorted.map(x => (x.u.name || 'User').slice(0, 14)),
+          datasets: [{
+            label: isFa ? 'مصرف‌شده (GB)' : 'Used (GB)',
+            data: sorted.map(x => Number((x.reqs / reqsPerGb).toFixed(2))),
+            backgroundColor: c1,
+            borderRadius: 6,
+            maxBarThickness: 36
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: muted, font: { size: 11 } } },
+            y: { beginAtZero: true, grid: { color: border }, ticks: { color: muted, font: { size: 11 } } }
+          }
+        }
+      });
+    }
+  };
+
+  // Sync ONLY color theme when user changes theme dropdown; keep light/dark mode independent!
   window.changeThemeVariant = function(val) {
     const v = val || 'aurora';
     document.documentElement.setAttribute('data-theme', v);
     try { localStorage.setItem(THEME_KEY, v); localStorage.setItem('magnus-theme-variant', v); } catch(_) {}
-    // Persist ONLY theme to Worker so Subscription portal syncs automatically (Light/Dark stays independent!)
     fetch('/api/theme', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ theme: v }) }).catch(() => {});
-    const tag = document.getElementById('magns4-theme-tag');
-    if (tag) tag.textContent = 'Theme: ' + v;
-    if (window.__magns4OvChart) {
-      const cs = getComputedStyle(document.documentElement);
-      const c1 = cs.getPropertyValue('--chart-1').trim() || '#22d3ee';
-      const c2 = cs.getPropertyValue('--chart-2').trim() || '#8b5cf6';
-      window.__magns4OvChart.data.datasets[0].borderColor = c1;
-      window.__magns4OvChart.data.datasets[0].backgroundColor = c1 + '28';
-      window.__magns4OvChart.data.datasets[1].borderColor = c2;
-      window.__magns4OvChart.data.datasets[1].backgroundColor = c2 + '22';
-      window.__magns4OvChart.update();
-    }
+    if (typeof renderUsersTable === 'function') renderUsersTable();
   };
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const sel = document.getElementById('theme-selector');
+    if (sel) sel.value = initialTheme;
+    const modeObs = new MutationObserver(() => {
+      const m = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+      try { localStorage.setItem(MODE_KEY, m); } catch(_) {}
+      if (typeof window.__lastEnrichedUsers !== 'undefined' && typeof window.__lastReqsPerGb !== 'undefined') {
+        window.__updateMagns4RealCharts(window.__lastEnrichedUsers, window.__lastReqsPerGb);
+      }
+    });
+    modeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  });
 })();
 </script>
-
-<style id="magns4-safety-css">svg{max-width:100%;}canvas{max-width:100%;}</style>
 </head>
 <body class="text-[var(--color-text)] h-[100dvh] flex flex-col overflow-hidden selection:bg-primary selection:text-white transition-colors duration-200 bg-[var(--color-bg)]">
 
@@ -4416,67 +4669,85 @@ proxyip.cmliussss.net" class="w-full px-3.5 py-2.5 font-mono text-sm resize-none
           const btnResumeText = lang === 'fa' ? 'فعال' : 'Resume';
           const btnPauseText = lang === 'fa' ? 'توقف' : 'Pause';
           const btnSubText = lang === 'fa' ? 'لینک ساب' : 'Sub Link';
+          const btnEditText = lang === 'fa' ? 'ویرایش' : 'Edit';
+          const btnResetText = lang === 'fa' ? 'ریست' : 'Reset';
+          const primaryCol = (getComputedStyle(document.documentElement).getPropertyValue('--chart-1') || '').trim() || '#22d3ee';
+          const trackCol = (getComputedStyle(document.documentElement).getPropertyValue('--color-border') || '').trim() || 'rgba(148,163,184,0.22)';
+
+          window.__lastEnrichedUsers = enriched;
+          window.__lastReqsPerGb = reqsPerGb;
+          if (typeof window.__updateMagns4RealCharts === 'function') {
+              try { window.__updateMagns4RealCharts(enriched, reqsPerGb); } catch(_) {}
+          }
 
           cont.innerHTML = filtered.map(({ u, reqs, dReqs, isExpired, isAutoDisabled }) => {
-              const usedGb = (reqs / reqsPerGb).toFixed(2);
-              const limitGb = u.limitTotalReq ? (u.limitTotalReq / reqsPerGb).toFixed(1) : '∞';
-              const dailyGb = (dReqs / reqsPerGb).toFixed(2);
-              const pct = u.limitTotalReq ? Math.min(100, Math.round((reqs / u.limitTotalReq) * 100)) : 0;
+              const idClean = String(u.id || '').replace(/-/g, '').toLowerCase();
+              const usedNum = reqs / reqsPerGb;
+              const usedGb = usedNum.toFixed(2);
+              const limitNum = u.limitTotalReq ? (u.limitTotalReq / reqsPerGb) : 0;
+              const limitGb = limitNum ? limitNum.toFixed(1) : '∞';
+              const pct = limitNum ? Math.min(100, Math.round((reqs / u.limitTotalReq) * 100)) : 0;
+              const expTxt = u.expiryMs ? Math.max(0, Math.ceil((u.expiryMs - Date.now()) / 86400000)) + 'd' : '∞';
+              const shortUuid = '...' + String(u.id || '').slice(-8);
+
+              const hist = window.__recordUserUsageSnapshot ? window.__recordUserUsageSnapshot(idClean, usedNum) : [{ v: 0 }, { v: usedNum }];
+              const isPausedState = !!(u.isPaused || isAutoDisabled);
+              const gaugeColor = isExpired ? '#fb7185' : (isPausedState ? '#fbbf24' : (pct >= 90 ? '#fb7185' : primaryCol));
+              const sparkSvg = window.__buildRealSparkSvg ? window.__buildRealSparkSvg(hist, gaugeColor, isPausedState) : '';
+
               const statusTxt = isExpired
-                  ? (i18n[lang]?.status_expired || 'Expired')
-                  : (u.isPaused || isAutoDisabled ? (i18n[lang]?.status_paused || 'Paused') : (i18n[lang]?.status_active || 'Active'));
-              const statusColor = isExpired ? 'text-red-500' : (u.isPaused || isAutoDisabled ? 'text-amber-500' : 'text-emerald-500');
-              const expTxt = u.expiryMs ? new Date(u.expiryMs).toISOString().split('T')[0] : '∞';
+                  ? (i18n[lang]?.status_expired || (lang === 'fa' ? 'منقضی' : 'Expired'))
+                  : (u.isPaused || isAutoDisabled
+                      ? (i18n[lang]?.status_paused || (lang === 'fa' ? 'متوقف' : 'Paused'))
+                      : (i18n[lang]?.status_active || (lang === 'fa' ? 'فعال' : 'Active')));
+              const statusDotColor = isExpired ? '#fb7185' : (isPausedState ? '#fbbf24' : '#34d399');
               const toggleLabel = u.isPaused ? btnResumeText : btnPauseText;
 
+              const r = 21, circ = 2 * Math.PI * r, dashOff = (circ - (pct / 100) * circ).toFixed(2);
+
               return `
-                  <div class="bg-[var(--color-bg-alt)] rounded-xl p-4 border border-[var(--color-border)] flex flex-col justify-between gap-3.5">
-                      <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-[var(--color-border)]">
-                          <div class="min-w-0">
-                              <div class="flex items-center gap-2">
-                                  <h4 class="font-display font-bold text-sm truncate">${escapeHtml(u.name || 'User')}</h4>
+                  <div class="m4-user-card">
+                      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
+                          <div style="min-width:0;">
+                              <h4 style="font-weight:700;font-size:1rem;color:var(--color-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(u.name || 'User')}</h4>
+                              <div style="margin-top:2px;font-family:JetBrains Mono,monospace;font-size:11px;color:var(--color-text-muted);display:flex;align-items:center;gap:6px;">
+                                  <span dir="ltr">${escapeHtml(shortUuid)}</span>
+                                  <span>·</span>
+                                  <span>${escapeHtml(expTxt)}</span>
                               </div>
-                              <p class="text-[11px] font-mono truncate mt-0.5" style="color: var(--color-text-muted);">${escapeHtml(String(u.id).slice(0, 13))}...</p>
                           </div>
-                          <span class="text-[11px] font-mono uppercase tracking-wider font-bold px-1.5 py-0.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] shrink-0 ${statusColor}">${statusTxt}</span>
-                      </div>
-
-                      <div class="space-y-2 text-xs font-mono tabular-nums">
-                          <div class="flex items-center justify-between">
-                              <span class="uppercase tracking-wider text-[10px]" style="color: var(--color-text-muted);">${lang === 'fa' ? 'مصرف کل' : 'Traffic'}</span>
-                              <span>${usedGb} / ${limitGb} GB</span>
-                          </div>
-                          <div class="gauge-track w-full">
-                              <div class="gauge-fill-primary" style="width:${pct}%;"></div>
-                          </div>
-                          <div class="flex items-center justify-between text-[11px]" style="color: var(--color-text-muted);">
-                              <span>${lang === 'fa' ? 'امروز:' : 'Today:'} ${dailyGb} GB</span>
-                              <span>${lang === 'fa' ? 'انقضا:' : 'Exp:'} ${expTxt}</span>
+                          <div style="position:relative;width:52px;height:52px;flex-shrink:0;display:flex;align-items:center;justify-content:center;">
+                              <svg width="52" height="52" viewBox="0 0 52 52" style="transform:rotate(-90deg);">
+                                  <circle cx="26" cy="26" r="${r}" fill="none" stroke="${trackCol}" stroke-width="4.5"/>
+                                  <circle cx="26" cy="26" r="${r}" fill="none" stroke="${gaugeColor}" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${dashOff}"/>
+                              </svg>
+                              <span style="position:absolute;font-family:JetBrains Mono,monospace;font-size:11px;font-weight:700;color:var(--color-text);">${pct}%</span>
                           </div>
                       </div>
 
-                      <div class="grid grid-cols-5 gap-1.5 pt-2 border-t border-[var(--color-border)]">
-                          <button type="button" onclick="copyUserSubLink('${u.id}')" class="col-span-2 btn-keycap-primary py-1.5 px-2 text-[11px] font-semibold truncate" title="${btnSubText}">${btnSubText}</button>
-                          <button type="button" onclick="showUserQR('${u.id}')" class="btn-keycap py-1.5 px-2 text-[11px] font-semibold flex items-center justify-center" title="${i18n[lang]?.show_qr || 'QR'}" aria-label="QR Code">
-                              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path></svg>
-                          </button>
-                          <button type="button" onclick="togglePauseUser('${u.id}')" class="btn-keycap py-1.5 px-2 text-[11px] font-semibold truncate">${toggleLabel}</button>
-                          <div class="flex gap-1">
-                              <button type="button" onclick="editUser('${u.id}')" class="flex-1 btn-keycap py-1.5 text-[11px] font-semibold flex items-center justify-center" title="Edit" aria-label="Edit">
-                                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
-                              </button>
-                              <button type="button" onclick="deleteUser('${u.id}')" class="flex-1 btn-keycap py-1.5 text-red-500 border-red-500/30 hover:bg-red-500/10 text-[11px] font-bold flex items-center justify-center" title="Delete" aria-label="Delete">
-                                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                              </button>
-                          </div>
+                      <div class="m4-spark-box">${sparkSvg}</div>
+
+                      <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;gap:8px;">
+                          <span style="display:inline-flex;align-items:center;gap:6px;font-weight:600;color:${statusDotColor};">
+                              <span style="width:8px;height:8px;border-radius:999px;background:${statusDotColor};display:inline-block;"></span>
+                              ${statusTxt}
+                          </span>
+                          <span dir="ltr" style="font-family:JetBrains Mono,monospace;font-size:12px;color:var(--color-text);font-variant-numeric:tabular-nums;">${usedGb} / ${limitGb} GB</span>
                       </div>
-                      <button type="button" onclick="resetUserTraffic('${u.id}')" class="text-[11px] font-mono text-end hover:underline" style="color: var(--color-text-muted);">${lang === 'fa' ? 'صفر کردن مصرف ↺' : 'Reset Traffic ↺'}</button>
+
+                      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-top:2px;">
+                          <button type="button" onclick="copyUserSubLink('${u.id}')" class="m4-btn-sub" title="${btnSubText}">${btnSubText}</button>
+                          <button type="button" onclick="showUserQR('${u.id}')" class="m4-btn-act" style="font-family:JetBrains Mono,monospace;" title="QR">QR</button>
+                          <button type="button" onclick="editUser('${u.id}')" class="m4-btn-act">${btnEditText}</button>
+                          <button type="button" onclick="togglePauseUser('${u.id}')" class="m4-btn-act">${toggleLabel}</button>
+                          <button type="button" onclick="resetUserTraffic('${u.id}')" class="m4-btn-act">${btnResetText}</button>
+                          <button type="button" onclick="deleteUser('${u.id}')" class="m4-btn-del" style="margin-inline-start:auto;" title="Delete" aria-label="Delete">×</button>
+                      </div>
                   </div>
               `;
           }).join('');
       }
-
-      async function resetUserTraffic(uuid) {
+            async function resetUserTraffic(uuid) {
           const ok = await showConfirm('Reset Traffic', 'Reset total & daily usage counters for this subscriber to 0?');
           if (!ok) return;
           try {
