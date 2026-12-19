@@ -317,12 +317,9 @@ export function SubscriptionPortal({
       {/* Config Breakdown Bar Chart + Config List */}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
         <div className="panel-card rounded-2xl p-5 xl:col-span-5">
-          <h3 className="text-base font-bold" style={{ color: 'var(--text)' }}>
+          <h3 className="mb-4 text-base font-bold" style={{ color: 'var(--text)' }}>
             {isFa ? 'سهم مصرف هر لوکیشن' : 'Consumption by Location'}
           </h3>
-          <p className="mt-0.5 mb-4 text-xs" style={{ color: 'var(--text-muted)' }}>
-            {isFa ? 'مقایسه ترافیک مصرفی بین نودهای متصل' : 'Traffic split across active edge relays'}
-          </p>
           <div className="h-[240px] w-full min-w-0">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={configChartData} layout="vertical" margin={{ top: 4, right: 20, left: 10, bottom: 4 }}>
@@ -359,14 +356,9 @@ export function SubscriptionPortal({
 
         <div className="panel-card rounded-2xl p-5 xl:col-span-7">
           <div className="mb-4 flex items-center justify-between gap-2">
-            <div>
-              <h3 className="text-base font-bold" style={{ color: 'var(--text)' }}>
-                {isFa ? 'کانفیگ‌های فعال اشتراک' : 'Active Configs'}
-              </h3>
-              <p className="mt-0.5 text-xs" style={{ color: 'var(--text-muted)' }}>
-                {isFa ? 'کپی سریع یا دریافت QR برای هر کانفیگ' : 'One-click copy or QR per endpoint'}
-              </p>
-            </div>
+            <h3 className="text-base font-bold" style={{ color: 'var(--text)' }}>
+              {isFa ? 'کانفیگ‌های فعال اشتراک' : 'Active Configs'}
+            </h3>
             <span className="font-mono text-xs tabular-nums" style={{ color: 'var(--text-muted)' }}>
               {user.configUsage.length} {isFa ? 'نود' : 'nodes'}
             </span>

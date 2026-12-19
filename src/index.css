@@ -469,3 +469,13 @@ html[data-theme="monochrome"].dark {
 .tg-btn-success { background: linear-gradient(135deg, #059669, #10b981); color: #ffffff; }
 .tg-btn-danger { background: linear-gradient(135deg, #dc2626, #e11d48); color: #ffffff; }
 .tg-btn-neutral { background: rgba(255, 255, 255, 0.12); color: #f8fafc; }
+
+/* Remove white focus box when tapping charts on mobile */
+.recharts-wrapper,
+.recharts-wrapper:focus,
+.recharts-wrapper *:focus,
+.recharts-surface,
+.recharts-surface:focus {
+  outline: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+}

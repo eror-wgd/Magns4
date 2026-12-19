@@ -552,7 +552,7 @@ export default function App() {
               className="panel-btn-secondary flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Palette className="h-3.5 w-3.5" style={{ color: 'var(--primary)' }} />
-              <span className="hidden sm:inline">{isFa ? `تم: ${theme.nameFa}` : theme.nameEn}</span>
+              <span className="hidden sm:inline">{theme.nameEn}</span>
               <span className="font-mono text-[11px]" style={{ color: 'var(--text-muted)' }}>
                 ({THEMES.length})
               </span>
@@ -703,12 +703,9 @@ export default function App() {
                 </div>
 
                 <div className="panel-card rounded-2xl p-5 xl:col-span-5">
-                  <h3 className="text-base font-bold" style={{ color: 'var(--text)' }}>
-                    {isFa ? 'شاخص عملکرد سیستم (۴.۰.۰)' : 'System Performance Radar'}
+                  <h3 className="mb-2 text-base font-bold" style={{ color: 'var(--text)' }}>
+                    {isFa ? 'شاخص عملکرد سیستم' : 'System Performance Radar'}
                   </h3>
-                  <p className="mt-0.5 text-xs" style={{ color: 'var(--text-muted)' }}>
-                    {isFa ? 'مقایسه عملکرد لحظه‌ای با نسخه ۳.۰.۴' : 'Current runtime vs v3.0.4 baseline'}
-                  </p>
                   <SystemPerformanceRadar data={SYSTEM_RADAR_DATA} theme={theme} isFa={isFa} />
                 </div>
               </div>

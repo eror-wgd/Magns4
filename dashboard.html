@@ -1262,6 +1262,72 @@ html[data-theme="glass-light"] .card {
   }
   @media (min-width: 768px) { .m4-users-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (min-width: 1280px) { .m4-users-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  /* v4.0.0: Minimal UI — hide verbose helper paragraphs across all dashboard views */
+  [id^="view-"]:not(#view-help):not(#view-add-user) [data-i18n^="desc_"],
+  [id^="view-"]:not(#view-help):not(#view-add-user) [data-i18n$="_desc"],
+  [id^="view-"]:not(#view-help):not(#view-add-user) [data-i18n="adv_routing_desc"],
+  [id^="view-"]:not(#view-help):not(#view-add-user) [data-i18n="adv_routing_hint"],
+  [id^="view-"]:not(#view-help):not(#view-add-user) [data-i18n="adv_routing_warning"],
+  [id^="view-"]:not(#view-help):not(#view-add-user) [data-i18n="disabled_panel_desc"],
+  [id^="view-"]:not(#view-help):not(#view-add-user) [data-i18n="other_nodes_desc"],
+  [id^="view-"]:not(#view-help):not(#view-add-user) [data-i18n="add_node_desc"],
+  [id^="view-"]:not(#view-help):not(#view-add-user) [data-i18n="ping_test_desc"],
+  #modal-qr [data-i18n="qr_subtitle"] {
+    display: none !important;
+  }
+
+  .m4-chart-wrap { position: relative; touch-action: pan-y; user-select: none; -webkit-tap-highlight-color: transparent; outline: none; }
+  .m4-chart-wrap svg { outline: none; display: block; }
+  .m4-tt {
+    position: absolute;
+    top: 8px;
+    z-index: 30;
+    pointer-events: none;
+    min-width: 148px;
+    padding: 8px 11px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--color-surface, var(--bg-surface, #0f172a)) 94%, transparent);
+    border: 1px solid var(--color-border, var(--border-hairline, rgba(148,163,184,0.28)));
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.55);
+    font-size: 11.5px;
+    line-height: 1.55;
+    color: var(--color-text, var(--text-primary, #f8fafc));
+    opacity: 0;
+    transform: translateY(-2px);
+    transition: opacity 120ms ease, left 90ms ease-out;
+  }
+  .m4-tt.show { opacity: 1; transform: translateY(0); }
+  .m4-tt-title { font-family: JetBrains Mono, monospace; font-size: 10.5px; color: var(--color-text-muted, var(--text-secondary, #94a3b8)); margin-bottom: 4px; text-align: end; }
+  .m4-tt-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .m4-tt-lbl { display: inline-flex; align-items: center; gap: 6px; color: var(--color-text-muted, var(--text-secondary, #cbd5e1)); font-size: 11px; }
+  .m4-tt-dot { width: 7px; height: 7px; border-radius: 99px; display: inline-block; flex-shrink: 0; }
+  .m4-tt-val { font-family: JetBrains Mono, monospace; font-weight: 700; font-size: 11.5px; color: var(--color-text, var(--text-primary, #fff)); }
+  .m4-spark-box { position: relative; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+  .m4-spark-tt {
+    position: absolute;
+    top: 4px;
+    z-index: 20;
+    pointer-events: none;
+    padding: 2px 7px;
+    border-radius: 7px;
+    font-family: JetBrains Mono, monospace;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--color-text, #f8fafc);
+    background: color-mix(in srgb, var(--color-surface, #0f172a) 92%, transparent);
+    border: 1px solid var(--color-border, rgba(148,163,184,0.3));
+    opacity: 0;
+    transition: opacity 100ms ease;
+    white-space: nowrap;
+  }
+  .m4-spark-tt.show { opacity: 1; }
+  .m4-bar-row { cursor: pointer; transition: opacity 140ms ease, transform 140ms ease; -webkit-tap-highlight-color: transparent; }
+  .m4-bar-row:hover, .m4-bar-row.is-active { opacity: 1; transform: translateX(-2px); }
+  .m4-bar-detail { font-family: JetBrains Mono, monospace; font-size: 10.5px; color: var(--color-primary, var(--accent, #22d3ee)); margin-top: 3px; display: none; }
+  .m4-bar-row.is-active .m4-bar-detail { display: flex; justify-content: space-between; }
+
 </style>
 <style id="magns4-safety-css">svg{max-width:100%;}canvas{max-width:100%;}</style>
 <script>
@@ -1313,29 +1379,37 @@ html[data-theme="glass-light"] .card {
   };
 
   window.__buildRealSparkSvg = function(hist, color, paused) {
-    const pts = (hist && hist.length >= 2)
-      ? hist.map(p => p.v)
-      : (hist && hist.length === 1 ? [0, hist[0].v] : [0, 0]);
+    const safeHist = (hist && hist.length >= 2)
+      ? hist
+      : (hist && hist.length === 1 ? [{ t: Date.now() - 3600000, v: 0 }, hist[0]] : [{ t: Date.now() - 3600000, v: 0 }, { t: Date.now(), v: 0 }]);
+    const pts = safeHist.map(p => Number(p.v || 0));
+    const labels = safeHist.map(p => p.t ? new Date(p.t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '');
     const w = 260, h = 54, padY = 8;
     const min = Math.min(...pts);
     const max = Math.max(...pts);
     const span = (max - min) || 1;
     const coords = pts.map((v, i) => [
-      (i / Math.max(1, pts.length - 1)) * w,
-      (h - padY) - ((v - min) / span) * (h - padY * 2)
+      Number(((i / Math.max(1, pts.length - 1)) * w).toFixed(1)),
+      Number(((h - padY) - ((v - min) / span) * (h - padY * 2)).toFixed(1))
     ]);
     const lineD = smoothPath(coords);
     const areaD = lineD + ' L' + w + ',' + h + ' L0,' + h + ' Z';
     const stroke = paused ? '#64748b' : color;
     const gid = 'sg' + Math.random().toString(36).slice(2, 8);
-    return '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" style="width:100%;height:100%;display:block;">'
+    const dataAttr = escHtml(JSON.stringify({ coords, pts, labels, stroke }));
+    return '<div class="m4-spark-interactive" data-spark="' + dataAttr + '" style="position:relative;width:100%;height:100%;">'
+      + '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" style="width:100%;height:100%;display:block;outline:none;">'
       + '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1">'
       + '<stop offset="0%" stop-color="' + stroke + '" stop-opacity="0.45"/>'
       + '<stop offset="100%" stop-color="' + stroke + '" stop-opacity="0.02"/>'
       + '</linearGradient></defs>'
       + '<path d="' + areaD + '" fill="url(#' + gid + ')"/>'
       + '<path d="' + lineD + '" fill="none" stroke="' + stroke + '" stroke-width="2.6" stroke-linecap="round"/>'
-      + '</svg>';
+      + '<line class="m4-sp-line" x1="0" y1="0" x2="0" y2="' + h + '" stroke="' + stroke + '" stroke-opacity="0" stroke-width="1.2" stroke-dasharray="2 2"/>'
+      + '<circle class="m4-sp-dot" cx="0" cy="0" r="3.6" fill="' + stroke + '" stroke="#0f172a" stroke-width="1.4" opacity="0"/>'
+      + '</svg>'
+      + '<div class="m4-spark-tt"></div>'
+      + '</div>';
   };
 
   function svgAreaChart(labels, s1, s2, name1, name2, c1, c2, muted, border) {
@@ -1343,7 +1417,10 @@ html[data-theme="glass-light"] .card {
     const pw = W - padL - padR, ph = H - padT - padB;
     const maxV = Math.max(0.5, ...s1, ...s2);
     const n = Math.max(2, labels.length);
-    const xy = (arr) => arr.map((v, i) => [padL + (i / (n - 1)) * pw, padT + ph - (v / maxV) * ph]);
+    const xy = (arr) => arr.map((v, i) => [
+      Number((padL + (i / (n - 1)) * pw).toFixed(1)),
+      Number((padT + ph - (v / maxV) * ph).toFixed(1))
+    ]);
     const p1 = xy(s1), p2 = xy(s2);
     const d1 = smoothPath(p1), d2 = smoothPath(p2);
     const a1 = d1 + ' L' + (padL + pw).toFixed(1) + ',' + (padT + ph) + ' L' + padL + ',' + (padT + ph) + ' Z';
@@ -1358,8 +1435,10 @@ html[data-theme="glass-light"] .card {
       const x = padL + (i / (n - 1)) * pw;
       return '<text x="' + x.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" fill="' + muted + '" font-size="10.5" font-family="JetBrains Mono,monospace">' + escHtml(lb) + '</text>';
     }).join('');
-    const dots1 = p1.map(p => '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.4" fill="' + c1 + '" stroke="var(--color-surface)" stroke-width="1.5"/>').join('');
-    return '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;max-height:260px;display:block;">'
+    const dots1 = p1.map(p => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="3.2" fill="' + c1 + '" stroke="var(--color-surface)" stroke-width="1.4"/>').join('');
+    const payload = escHtml(JSON.stringify({ W, H, padL, padR, padT, ph, labels, s1, s2, p1, p2, name1, name2, c1, c2 }));
+    return '<div class="m4-chart-wrap" data-area="' + payload + '">'
+      + '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;max-height:260px;display:block;">'
       + '<defs>'
       + '<linearGradient id="m4ovg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="' + c1 + '" stop-opacity="0.44"/><stop offset="100%" stop-color="' + c1 + '" stop-opacity="0.01"/></linearGradient>'
       + '<linearGradient id="m4ovg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="' + c2 + '" stop-opacity="0.34"/><stop offset="100%" stop-color="' + c2 + '" stop-opacity="0.01"/></linearGradient>'
@@ -1369,7 +1448,13 @@ html[data-theme="glass-light"] .card {
       + '<path d="' + d2 + '" fill="none" stroke="' + c2 + '" stroke-width="2.2"/>'
       + '<path d="' + a1 + '" fill="url(#m4ovg1)"/>'
       + '<path d="' + d1 + '" fill="none" stroke="' + c1 + '" stroke-width="2.8"/>'
-      + dots1 + '</svg>'
+      + dots1
+      + '<line class="m4-ch-line" x1="0" y1="' + padT + '" x2="0" y2="' + (padT + ph) + '" stroke="rgba(255,255,255,0.55)" stroke-width="1.4" opacity="0"/>'
+      + '<circle class="m4-ch-d1" cx="0" cy="0" r="5.5" fill="' + c1 + '" stroke="#fff" stroke-width="2" opacity="0"/>'
+      + '<circle class="m4-ch-d2" cx="0" cy="0" r="5" fill="' + c2 + '" stroke="#fff" stroke-width="2" opacity="0"/>'
+      + '</svg>'
+      + '<div class="m4-tt"></div>'
+      + '</div>'
       + '<div style="display:flex;gap:16px;justify-content:center;font-size:11.5px;margin-top:8px;color:' + muted + ';">'
       + '<span style="display:inline-flex;align-items:center;gap:6px;"><i style="width:10px;height:10px;border-radius:99px;background:' + c1 + ';display:inline-block;"></i>' + name1 + '</span>'
       + '<span style="display:inline-flex;align-items:center;gap:6px;"><i style="width:10px;height:10px;border-radius:99px;background:' + c2 + ';display:inline-block;"></i>' + name2 + '</span>'
@@ -1389,19 +1474,26 @@ html[data-theme="glass-light"] .card {
   }
 
   function svgStackedUserBars(items, c1, c2, track, isFa) {
-    if (!items.length) return '<div style="text-align:center;padding:30px 12px;font-size:12px;color:var(--color-text-muted);">' + (isFa ? 'هنوز کاربری برای نمایش نمودار ثبت نشده است.' : 'No users available yet.') + '</div>';
+    if (!items.length) return '<div style="text-align:center;padding:30px 12px;font-size:12px;color:var(--color-text-muted);">' + (isFa ? 'هنوز کاربری ثبت نشده است.' : 'No users available yet.') + '</div>';
     const maxV = Math.max(0.1, ...items.map(x => Math.max(x.used + x.remain, x.used)));
     return items.map(x => {
+      const lim = x.used + x.remain;
+      const pct = x.isUnlim ? 0 : (lim > 0 ? Math.min(100, Math.round((x.used / lim) * 100)) : 0);
       const uw = Math.min(100, Math.round((x.used / maxV) * 100));
       const rw = Math.min(100 - uw, Math.round((x.remain / maxV) * 100));
-      return '<div style="margin-bottom:11px;">'
+      return '<div class="m4-bar-row" style="margin-bottom:11px;" onclick="this.classList.toggle(\'is-active\')">'
         + '<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;gap:8px;">'
         + '<span style="font-weight:600;color:var(--color-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escHtml(x.name) + '</span>'
-        + '<span dir="ltr" style="font-family:JetBrains Mono,monospace;font-size:11px;color:var(--color-text-muted);white-space:nowrap;">' + x.used.toFixed(2) + ' / ' + (x.isUnlim ? '∞' : (x.used + x.remain).toFixed(1)) + ' GB</span></div>'
+        + '<span dir="ltr" style="font-family:JetBrains Mono,monospace;font-size:11px;color:var(--color-text-muted);white-space:nowrap;">' + x.used.toFixed(2) + ' / ' + (x.isUnlim ? '∞' : lim.toFixed(1)) + ' GB</span></div>'
         + '<div style="height:10px;border-radius:99px;background:' + track + ';overflow:hidden;display:flex;">'
         + '<div style="height:100%;width:' + uw + '%;background:' + c1 + ';"></div>'
         + '<div style="height:100%;width:' + rw + '%;background:' + c2 + ';opacity:.36;"></div>'
-        + '</div></div>';
+        + '</div>'
+        + '<div class="m4-bar-detail">'
+          + '<span>' + (isFa ? 'مصرف:' : 'Used:') + ' ' + x.used.toFixed(2) + ' GB (' + (x.isUnlim ? '∞' : pct + '%') + ')</span>'
+          + '<span>' + (isFa ? 'باقی:' : 'Left:') + ' ' + (x.isUnlim ? '∞' : x.remain.toFixed(2) + ' GB') + '</span>'
+        + '</div>'
+      + '</div>';
     }).join('');
   }
 
@@ -1608,6 +1700,74 @@ html[data-theme="glass-light"] .card {
     }
     if (typeof renderUsersTable === 'function') { try { renderUsersTable(); } catch(_) {} }
   };
+
+  
+  if (!window.__m4InteractiveBound) {
+    window.__m4InteractiveBound = true;
+    const handleArea = (wrap, clientX) => {
+      const data = JSON.parse(wrap.getAttribute('data-area') || '{}');
+      if (!data.p1 || !data.p1.length) return;
+      const svg = wrap.querySelector('svg');
+      const rect = svg.getBoundingClientRect();
+      const relX = ((clientX - rect.left) / Math.max(1, rect.width)) * data.W;
+      let best = 0, bestDist = Infinity;
+      data.p1.forEach((p, i) => { const d = Math.abs(p[0] - relX); if (d < bestDist) { bestDist = d; best = i; } });
+      const pt1 = data.p1[best], pt2 = data.p2[best];
+      const line = wrap.querySelector('.m4-ch-line'), d1 = wrap.querySelector('.m4-ch-d1'), d2 = wrap.querySelector('.m4-ch-d2');
+      line.setAttribute('x1', pt1[0]); line.setAttribute('x2', pt1[0]); line.setAttribute('opacity', '1');
+      d1.setAttribute('cx', pt1[0]); d1.setAttribute('cy', pt1[1]); d1.setAttribute('opacity', '1');
+      d2.setAttribute('cx', pt2[0]); d2.setAttribute('cy', pt2[1]); d2.setAttribute('opacity', '1');
+      const tt = wrap.querySelector('.m4-tt');
+      tt.innerHTML = '<div class="m4-tt-title">' + escHtml(data.labels[best] || '') + '</div>'
+        + '<div class="m4-tt-row"><span class="m4-tt-lbl"><i class="m4-tt-dot" style="background:' + data.c1 + ';"></i>' + escHtml(data.name1) + '</span><span class="m4-tt-val">' + Number(data.s1[best]).toFixed(2) + '</span></div>'
+        + '<div class="m4-tt-row"><span class="m4-tt-lbl"><i class="m4-tt-dot" style="background:' + data.c2 + ';"></i>' + escHtml(data.name2) + '</span><span class="m4-tt-val">' + Number(data.s2[best]).toFixed(2) + '</span></div>';
+      tt.classList.add('show');
+      const px = (pt1[0] / data.W) * rect.width;
+      tt.style.left = (px > rect.width * 0.55 ? Math.max(4, px - 166) : Math.min(rect.width - 162, px + 14)) + 'px';
+    };
+    const handleSpark = (wrap, clientX) => {
+      const data = JSON.parse(wrap.getAttribute('data-spark') || '{}');
+      if (!data.coords || !data.coords.length) return;
+      const rect = wrap.getBoundingClientRect();
+      const relX = ((clientX - rect.left) / Math.max(1, rect.width)) * 260;
+      let best = 0, bestDist = Infinity;
+      data.coords.forEach((p, i) => { const d = Math.abs(p[0] - relX); if (d < bestDist) { bestDist = d; best = i; } });
+      const pt = data.coords[best];
+      const line = wrap.querySelector('.m4-sp-line'), dot = wrap.querySelector('.m4-sp-dot'), tt = wrap.querySelector('.m4-spark-tt');
+      line.setAttribute('x1', pt[0]); line.setAttribute('x2', pt[0]); line.setAttribute('stroke-opacity', '0.7');
+      dot.setAttribute('cx', pt[0]); dot.setAttribute('cy', pt[1]); dot.setAttribute('opacity', '1');
+      tt.textContent = (data.labels[best] ? data.labels[best] + ' · ' : '') + Number(data.pts[best]).toFixed(2) + ' GB';
+      tt.classList.add('show');
+      const px = (pt[0] / 260) * rect.width;
+      tt.style.left = (px > rect.width * 0.55 ? Math.max(2, px - 92) : Math.min(rect.width - 90, px + 8)) + 'px';
+    };
+    const onMove = (e) => {
+      const pt = e.touches ? e.touches[0] : e;
+      if (!pt) return;
+      const area = e.target.closest && e.target.closest('.m4-chart-wrap');
+      if (area) { try { handleArea(area, pt.clientX); } catch(_) {} return; }
+      const sp = e.target.closest && e.target.closest('.m4-spark-interactive');
+      if (sp) { try { handleSpark(sp, pt.clientX); } catch(_) {} }
+    };
+    const onLeave = (e) => {
+      const area = e.target.closest && e.target.closest('.m4-chart-wrap');
+      if (area) {
+        area.querySelector('.m4-tt')?.classList.remove('show');
+        ['.m4-ch-line','.m4-ch-d1','.m4-ch-d2'].forEach(s => area.querySelector(s)?.setAttribute('opacity','0'));
+      }
+      const sp = e.target.closest && e.target.closest('.m4-spark-interactive');
+      if (sp) {
+        sp.querySelector('.m4-spark-tt')?.classList.remove('show');
+        sp.querySelector('.m4-sp-line')?.setAttribute('stroke-opacity','0');
+        sp.querySelector('.m4-sp-dot')?.setAttribute('opacity','0');
+      }
+    };
+    document.addEventListener('pointermove', onMove, { passive: true });
+    document.addEventListener('pointerdown', onMove, { passive: true });
+    document.addEventListener('touchmove', onMove, { passive: true });
+    document.addEventListener('touchstart', onMove, { passive: true });
+    document.addEventListener('pointerleave', onLeave, true);
+  }
 
   window.addEventListener('DOMContentLoaded', () => {
     const sel = document.getElementById('theme-selector');
@@ -3460,7 +3620,7 @@ proxyip.cmliussss.net" class="w-full px-3.5 py-2.5 font-mono text-sm resize-none
               adv_routing_desc: "<strong>What does this do?</strong><br>List domains, IPs, or geo rules to bypass the proxy and connect directly.",
               adv_routing_label: "Custom Direct Routing", adv_routing_hint: "One domain, IP, geoip (e.g., geoip:ir) or geosite (e.g., geosite:ir) per line.",
               adv_routing_warning: "Wrong entries or bad formatting can break connections. Double check before saving.",
-              adv_protocol: "Protocol", adv_telegram: "Telegram Bot", adv_cloudflare: "Cloudflare",
+              adv_protocol: "Protocol", adv_telegram: "Telegram Bot", adv_cloudflare: "API & Daily Quota",
               metrics_live: "Live Profile Usage", no_metrics: "No active connection data yet.", run_diagnostics: "Run Diagnostics",
               target_node: "Target Node", response: "Response", status: "Status", local_port: "Local Port",
               ping_test_title: "Latency Diagnostics", ping_test_desc: "Test response time to your active node target.",
@@ -3612,7 +3772,7 @@ proxyip.cmliussss.net" class="w-full px-3.5 py-2.5 font-mono text-sm resize-none
               headline: { en: "Architectural Console Overhaul & Persistence Fixes", fa: "بازطراحی کامل رابط کاربری و رفع خطاهای ذخیره‌سازی کاربران" },
               added: [
                   { en: "Warm Obsidian & Burnished Copper top-command-bar dashboard and rebuilt subscription hub", fa: "رابط کاربری جدید با نوار فرمان بالا و صفحه اشتراک بازطراحی‌شده" },
-                  { en: "Immediate persistence verification and subscription link generation on client creation", fa: "تایید مستقیم ذخیره‌سازی در D1 و ساخت فوری لینک اشتراک کاربر جدید" },
+                  { en: "Immediate persistence verification and subscription link generation on client creation", fa: "تایید ذخیره‌سازی و ساخت فوری لینک اشتراک کاربر جدید" },
                   { en: "Collision-safe XOR obfuscation identifiers for Cloudflare deployment tools", fa: "ایزوله‌سازی کامل شناسه‌های مبهم‌سازی XOR برای سازگاری با ابزارهای استقرار" }
               ],
               fixed: [

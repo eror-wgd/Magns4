@@ -1095,8 +1095,7 @@ html[data-theme="glass-light"] .card {
         body.innerHTML = entries.map(([name, cnt], idx) => {
           const w = Math.max(6, Math.round((cnt / max) * 100));
           const col = pal[idx % pal.length];
-          return '<div style="margin-bottom:13px;">'
-            + '<div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px;">'
+          return '<div class="m4-bar-row" style="margin-bottom:13px;" onclick="this.classList.toggle(\'is-active\')"><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px;">'
             + '<span style="font-weight:700;color:var(--text-primary);">' + name + '</span>'
             + '<span style="font-family:JetBrains Mono,monospace;color:var(--text-secondary);">' + cnt + (isFa ? ' کانفیگ' : ' nodes') + '</span></div>'
             + '<div style="height:11px;border-radius:99px;background:' + border + ';overflow:hidden;">'
@@ -1147,19 +1146,26 @@ html[data-theme="glass-light"] .card {
           + '<text x="' + (padL - 8) + '" y="' + (y + 3).toFixed(1) + '" text-anchor="end" fill="' + muted + '" font-size="10.5" font-family="JetBrains Mono,monospace">' + (maxV * f).toFixed(1) + '</text>';
       }).join('');
       const dots = actPts.map(p => '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.6" fill="' + c1 + '" stroke="var(--bg-surface)" stroke-width="1.6"/>').join('');
+      const allPts = projVals.map((v, i) => xy(v, i));
+      const payload = JSON.stringify({ W, H, padL, padT, ph, labels: projLbl, vals: projVals, pts: allPts, actCount, c1, c2, limit: st.isUnlim ? 0 : st.limit, isFa }).replace(/"/g, '&quot;');
       body.innerHTML =
-        '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;max-height:270px;display:block;">'
+        '<div class="m4-chart-wrap" data-sub-area="' + payload + '">'
+        + '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;max-height:270px;display:block;">'
           + '<defs><linearGradient id="m4subfg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="' + c1 + '" stop-opacity="0.45"/><stop offset="100%" stop-color="' + c1 + '" stop-opacity="0.01"/></linearGradient></defs>'
           + grid + xticks
           + '<path d="' + areaD + '" fill="url(#m4subfg)"/>'
           + '<path d="' + dAct + '" fill="none" stroke="' + c1 + '" stroke-width="2.8"/>'
           + '<path d="' + dFrc + '" fill="none" stroke="' + c2 + '" stroke-width="2.2" stroke-dasharray="6 5"/>'
           + dots
+          + '<line class="m4-ch-line" x1="0" y1="' + padT + '" x2="0" y2="' + (padT + ph) + '" stroke="rgba(255,255,255,0.55)" stroke-width="1.4" opacity="0"/>'
+          + '<circle class="m4-ch-d1" cx="0" cy="0" r="5.5" fill="' + c1 + '" stroke="#fff" stroke-width="2" opacity="0"/>'
         + '</svg>'
+        + '<div class="m4-tt"></div>'
+        + '</div>'
         + '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:16px;font-size:11.5px;margin-top:8px;color:' + muted + ';">'
-          + '<span style="display:inline-flex;align-items:center;gap:6px;"><i style="width:10px;height:10px;border-radius:99px;background:' + c1 + ';display:inline-block;"></i>' + (isFa ? 'مصرف واقعی ثبت‌شده' : 'Recorded Usage') + '</span>'
-          + '<span style="display:inline-flex;align-items:center;gap:6px;"><i style="width:10px;height:10px;border-radius:99px;background:' + c2 + ';display:inline-block;"></i>' + (isFa ? 'پیش‌بینی ۵ روز آینده (نرخ امروز)' : '5-day Forecast') + '</span>'
-          + '<span style="font-family:JetBrains Mono,monospace;color:var(--text-primary);">' + cfgs.total + (isFa ? ' کانفیگ فعال' : ' live configs') + '</span>'
+          + '<span style="display:inline-flex;align-items:center;gap:6px;"><i style="width:10px;height:10px;border-radius:99px;background:' + c1 + ';display:inline-block;"></i>' + (isFa ? 'مصرف واقعی' : 'Recorded Usage') + '</span>'
+          + '<span style="display:inline-flex;align-items:center;gap:6px;"><i style="width:10px;height:10px;border-radius:99px;background:' + c2 + ';display:inline-block;"></i>' + (isFa ? 'پیش‌بینی ۵ روز آینده' : '5-day Forecast') + '</span>'
+          + '<span style="font-family:JetBrains Mono,monospace;color:var(--text-primary);">' + cfgs.total + (isFa ? ' کانفیگ' : ' configs') + '</span>'
         + '</div>';
     }
   }
@@ -1170,6 +1176,54 @@ html[data-theme="glass-light"] .card {
       setTimeout(renderSmartSvg, 40);
     }
   });
+  
+  if (!window.__m4SubInteractiveBound) {
+    window.__m4SubInteractiveBound = true;
+    const onSubMove = (e) => {
+      const pt = e.touches ? e.touches[0] : e;
+      if (!pt) return;
+      const wrap = e.target.closest && e.target.closest('[data-sub-area]');
+      if (!wrap) return;
+      try {
+        const data = JSON.parse(wrap.getAttribute('data-sub-area') || '{}');
+        if (!data.pts || !data.pts.length) return;
+        const svg = wrap.querySelector('svg');
+        const rect = svg.getBoundingClientRect();
+        const relX = ((pt.clientX - rect.left) / Math.max(1, rect.width)) * data.W;
+        let best = 0, bestDist = Infinity;
+        data.pts.forEach((p, i) => { const d = Math.abs(p[0] - relX); if (d < bestDist) { bestDist = d; best = i; } });
+        const p = data.pts[best];
+        const isFrc = best >= data.actCount;
+        const col = isFrc ? data.c2 : data.c1;
+        const line = wrap.querySelector('.m4-ch-line'), dot = wrap.querySelector('.m4-ch-d1'), tt = wrap.querySelector('.m4-tt');
+        line.setAttribute('x1', p[0]); line.setAttribute('x2', p[0]); line.setAttribute('opacity', '1');
+        dot.setAttribute('cx', p[0]); dot.setAttribute('cy', p[1]); dot.setAttribute('fill', col); dot.setAttribute('opacity', '1');
+        const val = Number(data.vals[best] || 0);
+        const pctLine = data.limit > 0
+          ? '<div class="m4-tt-row"><span class="m4-tt-lbl">' + (data.isFa ? 'درصد سهمیه' : 'Quota') + '</span><span class="m4-tt-val">' + Math.min(100, Math.round((val / data.limit) * 100)) + '%</span></div>'
+          : '';
+        tt.innerHTML = '<div class="m4-tt-title">' + (data.labels[best] || '') + '</div>'
+          + '<div class="m4-tt-row"><span class="m4-tt-lbl"><i class="m4-tt-dot" style="background:' + col + ';"></i>' + (isFrc ? (data.isFa ? 'پیش‌بینی' : 'Forecast') : (data.isFa ? 'مصرف‌شده' : 'Used')) + '</span><span class="m4-tt-val">' + val.toFixed(2) + ' GB</span></div>'
+          + pctLine;
+        tt.classList.add('show');
+        const px = (p[0] / data.W) * rect.width;
+        tt.style.left = (px > rect.width * 0.55 ? Math.max(4, px - 166) : Math.min(rect.width - 162, px + 14)) + 'px';
+      } catch(_) {}
+    };
+    const onSubLeave = (e) => {
+      const wrap = e.target.closest && e.target.closest('[data-sub-area]');
+      if (!wrap) return;
+      wrap.querySelector('.m4-tt')?.classList.remove('show');
+      wrap.querySelector('.m4-ch-line')?.setAttribute('opacity','0');
+      wrap.querySelector('.m4-ch-d1')?.setAttribute('opacity','0');
+    };
+    document.addEventListener('pointermove', onSubMove, { passive: true });
+    document.addEventListener('pointerdown', onSubMove, { passive: true });
+    document.addEventListener('touchmove', onSubMove, { passive: true });
+    document.addEventListener('touchstart', onSubMove, { passive: true });
+    document.addEventListener('pointerleave', onSubLeave, true);
+  }
+
   window.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.m4-sub-tab').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1232,6 +1286,65 @@ html[data-theme="glass-light"] .card {
     background: linear-gradient(135deg, var(--accent), var(--accent-alt));
     color: #fff;
     box-shadow: 0 4px 14px -4px color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+  [data-i18n="universalDesc"],
+  [data-i18n="configsDesc"],
+  [data-i18n="formatsDesc"],
+  
+  .m4-chart-wrap { position: relative; touch-action: pan-y; user-select: none; -webkit-tap-highlight-color: transparent; outline: none; }
+  .m4-chart-wrap svg { outline: none; display: block; }
+  .m4-tt {
+    position: absolute;
+    top: 8px;
+    z-index: 30;
+    pointer-events: none;
+    min-width: 148px;
+    padding: 8px 11px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--color-surface, var(--bg-surface, #0f172a)) 94%, transparent);
+    border: 1px solid var(--color-border, var(--border-hairline, rgba(148,163,184,0.28)));
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.55);
+    font-size: 11.5px;
+    line-height: 1.55;
+    color: var(--color-text, var(--text-primary, #f8fafc));
+    opacity: 0;
+    transform: translateY(-2px);
+    transition: opacity 120ms ease, left 90ms ease-out;
+  }
+  .m4-tt.show { opacity: 1; transform: translateY(0); }
+  .m4-tt-title { font-family: JetBrains Mono, monospace; font-size: 10.5px; color: var(--color-text-muted, var(--text-secondary, #94a3b8)); margin-bottom: 4px; text-align: end; }
+  .m4-tt-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .m4-tt-lbl { display: inline-flex; align-items: center; gap: 6px; color: var(--color-text-muted, var(--text-secondary, #cbd5e1)); font-size: 11px; }
+  .m4-tt-dot { width: 7px; height: 7px; border-radius: 99px; display: inline-block; flex-shrink: 0; }
+  .m4-tt-val { font-family: JetBrains Mono, monospace; font-weight: 700; font-size: 11.5px; color: var(--color-text, var(--text-primary, #fff)); }
+  .m4-spark-box { position: relative; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+  .m4-spark-tt {
+    position: absolute;
+    top: 4px;
+    z-index: 20;
+    pointer-events: none;
+    padding: 2px 7px;
+    border-radius: 7px;
+    font-family: JetBrains Mono, monospace;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--color-text, #f8fafc);
+    background: color-mix(in srgb, var(--color-surface, #0f172a) 92%, transparent);
+    border: 1px solid var(--color-border, rgba(148,163,184,0.3));
+    opacity: 0;
+    transition: opacity 100ms ease;
+    white-space: nowrap;
+  }
+  .m4-spark-tt.show { opacity: 1; }
+  .m4-bar-row { cursor: pointer; transition: opacity 140ms ease, transform 140ms ease; -webkit-tap-highlight-color: transparent; }
+  .m4-bar-row:hover, .m4-bar-row.is-active { opacity: 1; transform: translateX(-2px); }
+  .m4-bar-detail { font-family: JetBrains Mono, monospace; font-size: 10.5px; color: var(--color-primary, var(--accent, #22d3ee)); margin-top: 3px; display: none; }
+  .m4-bar-row.is-active .m4-bar-detail { display: flex; justify-content: space-between; }
+
+  [data-i18n="supportDesc"] {
+    display: none !important;
   }
 </style>
 </head>
