@@ -1328,6 +1328,81 @@ html[data-theme="glass-light"] .card {
   .m4-bar-detail { font-family: JetBrains Mono, monospace; font-size: 10.5px; color: var(--color-primary, var(--accent, #22d3ee)); margin-top: 3px; display: none; }
   .m4-bar-row.is-active .m4-bar-detail { display: flex; justify-content: space-between; }
 
+  /* v4.0.0: Compact Card Grid for Advanced Tab (#view-advanced) */
+  #view-advanced {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    align-items: stretch;
+  }
+  #view-advanced.hidden { display: none !important; }
+  @media (min-width: 1024px) {
+    #view-advanced {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+  }
+  #view-advanced > [data-accordion] {
+    margin-top: 0 !important;
+    border-radius: 1.15rem;
+    display: flex;
+    flex-direction: column;
+    backdrop-filter: blur(var(--glass-blur, 0px));
+    -webkit-backdrop-filter: blur(var(--glass-blur, 0px));
+    transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+  }
+  #view-advanced > [data-accordion]:hover {
+    border-color: color-mix(in srgb, var(--color-primary) 50%, var(--color-border));
+    transform: translateY(-1px);
+  }
+  #view-advanced > [data-accordion].m4-adv-open {
+    grid-column: 1 / -1;
+    border-color: color-mix(in srgb, var(--color-primary) 55%, var(--color-border));
+    box-shadow: 0 12px 30px -14px color-mix(in srgb, var(--color-primary) 45%, transparent);
+    transform: none;
+  }
+  #view-advanced > [data-accordion] > button {
+    flex: 1;
+    align-items: flex-start;
+    text-align: start;
+    padding: 1rem 1.05rem;
+    gap: 0.5rem;
+  }
+  #view-advanced > [data-accordion] > button .m4-adv-head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    min-width: 0;
+    flex: 1;
+  }
+  #view-advanced > [data-accordion] > button .m4-adv-head > [data-i18n] {
+    font-family: inherit !important;
+    font-size: 0.96rem !important;
+    font-weight: 800 !important;
+    text-transform: none !important;
+    letter-spacing: 0 !important;
+    line-height: 1.35;
+    color: var(--color-text);
+  }
+  .m4-adv-opts {
+    display: flex;
+    flex-direction: column;
+    gap: 0.14rem;
+    font-size: 0.7rem;
+    line-height: 1.5;
+    font-weight: 500;
+    color: var(--color-text-muted);
+    opacity: 0.82;
+  }
+  .m4-adv-opts span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #view-advanced > [data-accordion].m4-adv-open .m4-adv-opts {
+    display: none;
+  }
+
 </style>
 <style id="magns4-safety-css">svg{max-width:100%;}canvas{max-width:100%;}</style>
 <script>
@@ -1761,6 +1836,67 @@ html[data-theme="glass-light"] .card {
     const sel = document.getElementById('theme-selector');
     if (sel) sel.value = initialTheme;
     window.__updateMagns4RealCharts([], 6000);
+
+    // Upgrade #view-advanced cards with bold titles + muted sub-option lists
+    function buildAdvCards() {
+      const adv = document.getElementById('view-advanced');
+      if (!adv) return;
+      adv.querySelectorAll(':scope > [data-accordion]').forEach(card => {
+        const btn = card.querySelector(':scope > button');
+        const body = card.querySelector(':scope > [data-accordion-content]');
+        if (!btn || !body) return;
+        let head = btn.querySelector('.m4-adv-head');
+        if (!head) {
+          const titleSpan = btn.querySelector('[data-i18n]') || btn.querySelector('span');
+          if (!titleSpan) return;
+          head = document.createElement('div');
+          head.className = 'm4-adv-head';
+          btn.insertBefore(head, titleSpan);
+          head.appendChild(titleSpan);
+        }
+        let opts = head.querySelector('.m4-adv-opts');
+        if (!opts) {
+          opts = document.createElement('div');
+          opts.className = 'm4-adv-opts';
+          head.appendChild(opts);
+        }
+        const labels = [];
+        body.querySelectorAll('label [data-i18n], label[data-i18n], h5[data-i18n], h4[data-i18n]').forEach(el => {
+          const key = el.getAttribute('data-i18n') || '';
+          if (/^desc_|_desc$|^ph_|_hint$|_warning$|help/.test(key)) return;
+          const txt = (el.textContent || '').replace(/\(.*?\)/g, (m) => m.length <= 16 ? m : '').trim();
+          if (txt && txt.length <= 36 && !labels.includes(txt)) labels.push(txt);
+        });
+        if (!labels.length) {
+          body.querySelectorAll('label').forEach(el => {
+            const first = el.querySelector('span');
+            const txt = ((first ? first.textContent : el.textContent) || '').trim();
+            if (txt && txt.length <= 34 && !labels.includes(txt)) labels.push(txt);
+          });
+        }
+        opts.innerHTML = labels.slice(0, 4).map(t => '<span>' + escHtml(t) + '</span>').join('');
+      });
+    }
+    window.__m4BuildAdvCards = buildAdvCards;
+    setTimeout(buildAdvCards, 120);
+    setTimeout(buildAdvCards, 650);
+    const origToggleAcc = window.toggleAccordion;
+    if (typeof origToggleAcc === 'function' && !origToggleAcc._m4Wrapped) {
+      const wrapped = function(btn) {
+        const card = btn && btn.closest ? btn.closest('[data-accordion]') : null;
+        origToggleAcc(btn);
+        if (card) {
+          const content = card.querySelector('[data-accordion-content]');
+          const isOpen = content && content.style.visibility !== 'hidden' && content.style.maxHeight !== '0px' && content.style.maxHeight !== '0';
+          card.classList.toggle('m4-adv-open', !!isOpen);
+        }
+      };
+      wrapped._m4Wrapped = true;
+      window.toggleAccordion = wrapped;
+    }
+    // Re-sync sub-option labels on language switch
+    const langObs = new MutationObserver(() => setTimeout(buildAdvCards, 80));
+    langObs.observe(document.documentElement, { attributes: true, attributeFilter: ['dir', 'lang'] });
 
     const modeObs = new MutationObserver(() => {
       try { localStorage.setItem(MODE_KEY, document.documentElement.classList.contains('dark') ? 'dark' : 'light'); } catch(_) {}
@@ -3708,7 +3844,7 @@ proxyip.cmliussss.net" class="w-full px-3.5 py-2.5 font-mono text-sm resize-none
               adv_routing_desc: "<strong>این بخش چیکار میکنه؟</strong><br>آدرس‌ها یا قوانین geo برای اتصال مستقیم بدون پروکسی.",
               adv_routing_label: "مسیریابی مستقیم سفارشی", adv_routing_hint: "هر خط یک دامنه، IP، geoip یا geosite.",
               adv_routing_warning: "قبل از ذخیره فرمت خطوط را بررسی کنید.",
-              adv_protocol: "پروتکل", adv_telegram: "ربات تلگرام", adv_cloudflare: "کلودفلر",
+              adv_protocol: "پروتکل", adv_telegram: "ربات تلگرام", adv_cloudflare: "API و سهمیه",
               metrics_live: "مصرف زنده پروفایل‌ها", no_metrics: "هنوز داده اتصال فعالی ثبت نشده.", run_diagnostics: "اجرای عیب‌یابی شبکه",
               target_node: "هدف گره", response: "زمان پاسخ", status: "وضعیت", local_port: "پورت محلی",
               ping_test_title: "عیب‌یابی تاخیر شبکه", ping_test_desc: "اندازه‌گیری تاخیر پاسخ به آی‌پی تمیز فعال.",
@@ -4258,7 +4394,9 @@ proxyip.cmliussss.net" class="w-full px-3.5 py-2.5 font-mono text-sm resize-none
               content.style.maxHeight = '0px';
               content.style.visibility = 'hidden';
               if (icon) icon.style.transform = '';
+              btn.parentElement.classList.remove('m4-adv-open');
           } else {
+              btn.parentElement.classList.add('m4-adv-open');
               content.style.visibility = 'visible';
               content.style.maxHeight = (content.scrollHeight + 48) + 'px';
               setTimeout(() => {
