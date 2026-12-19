@@ -1160,47 +1160,84 @@ html[data-theme="glass-light"] .card {
 
 </style>
 <style id="magns4-v4-cards">
+  .m4-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  @media (min-width: 640px) { .m4-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1024px) { .m4-kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .m4-kpi-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 1.15rem;
+    padding: 1.15rem 1.25rem;
+    backdrop-filter: blur(var(--glass-blur, 0px));
+    -webkit-backdrop-filter: blur(var(--glass-blur, 0px));
+    transition: border-color 180ms ease, transform 180ms ease;
+  }
+  .m4-kpi-card:hover { border-color: color-mix(in srgb, var(--color-primary) 45%, var(--color-border)); }
+  .m4-ov-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 1.15rem;
+  }
+  .m4-col-8, .m4-col-4, .m4-col-7, .m4-col-5 { grid-column: span 12; }
+  @media (min-width: 1024px) {
+    .m4-col-8 { grid-column: span 8; }
+    .m4-col-4 { grid-column: span 4; }
+    .m4-col-7 { grid-column: span 7; }
+    .m4-col-5 { grid-column: span 5; }
+  }
+  .m4-panel-box {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 1.15rem;
+    padding: 1.25rem 1.35rem;
+    backdrop-filter: blur(var(--glass-blur, 0px));
+    -webkit-backdrop-filter: blur(var(--glass-blur, 0px));
+  }
   .m4-user-card {
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: 1.15rem;
-    padding: 1rem 1.05rem;
+    padding: 1.05rem 1.1rem;
     display: flex;
     flex-direction: column;
-    gap: 0.8rem;
+    gap: 0.85rem;
     backdrop-filter: blur(var(--glass-blur, 0px));
     -webkit-backdrop-filter: blur(var(--glass-blur, 0px));
     transition: border-color 180ms ease, transform 180ms ease;
   }
   .m4-user-card:hover { border-color: color-mix(in srgb, var(--color-primary) 55%, var(--color-border)); transform: translateY(-1px); }
   .m4-spark-box {
-    background: color-mix(in srgb, var(--color-bg) 55%, transparent);
+    background: color-mix(in srgb, var(--color-bg) 60%, transparent);
     border: 1px solid var(--color-border);
     border-radius: 0.85rem;
-    height: 62px;
-    padding: 4px 4px 0 4px;
+    height: 68px;
+    padding: 6px 6px 2px 6px;
     overflow: hidden;
   }
   .m4-btn-sub {
     background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover, var(--color-secondary)));
     color: #fff;
-    border-radius: 0.7rem;
+    border-radius: 0.72rem;
     font-weight: 700;
     font-size: 0.75rem;
-    padding: 0.45rem 0.8rem;
-    box-shadow: 0 4px 16px -4px color-mix(in srgb, var(--color-primary) 55%, transparent);
+    padding: 0.48rem 0.85rem;
+    box-shadow: 0 6px 18px -5px color-mix(in srgb, var(--color-primary) 60%, transparent);
     transition: filter 160ms ease, transform 160ms ease;
     white-space: nowrap;
   }
   .m4-btn-sub:hover { filter: brightness(1.08); transform: translateY(-1px); }
   .m4-btn-act {
-    background: var(--color-bg-alt);
+    background: color-mix(in srgb, var(--color-bg-alt) 85%, transparent);
     color: var(--color-text);
     border: 1px solid var(--color-border);
-    border-radius: 0.7rem;
+    border-radius: 0.72rem;
     font-size: 0.72rem;
     font-weight: 600;
-    padding: 0.45rem 0.65rem;
+    padding: 0.48rem 0.65rem;
     white-space: nowrap;
     transition: border-color 150ms ease;
   }
@@ -1209,7 +1246,7 @@ html[data-theme="glass-light"] .card {
     background: rgba(244, 63, 94, 0.12);
     color: #fb7185;
     border: 1px solid rgba(244, 63, 94, 0.34);
-    border-radius: 0.7rem;
+    border-radius: 0.72rem;
     width: 2rem;
     height: 2rem;
     display: inline-flex;
@@ -1218,33 +1255,21 @@ html[data-theme="glass-light"] .card {
     flex-shrink: 0;
   }
   .m4-btn-del:hover { background: rgba(244, 63, 94, 0.22); }
-  .m4-ov-grid {
+  .m4-users-grid {
     display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-columns: repeat(1, minmax(0, 1fr));
     gap: 1rem;
-    margin-bottom: 1rem;
   }
-  .m4-col-8 { grid-column: span 12; }
-  .m4-col-4 { grid-column: span 12; }
-  @media (min-width: 1024px) {
-    .m4-col-8 { grid-column: span 8; }
-    .m4-col-4 { grid-column: span 4; }
-  }
-  .m4-panel-box {
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: 1.15rem;
-    padding: 1.15rem 1.25rem;
-    backdrop-filter: blur(var(--glass-blur, 0px));
-    -webkit-backdrop-filter: blur(var(--glass-blur, 0px));
-  }
+  @media (min-width: 768px) { .m4-users-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1280px) { .m4-users-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 </style>
 <style id="magns4-safety-css">svg{max-width:100%;}canvas{max-width:100%;}</style>
 <script>
 (function(){
   const THEME_KEY = 'magnus-v4-theme';
-  const MODE_KEY = 'magnus-panel-mode'; // INDEPENDENT from subscription page!
-  const OV_HIST_KEY = 'magns4-real-ov-history';
+  const MODE_KEY = 'magnus-panel-mode'; // STRICTLY INDEPENDENT from subscription page
+  const OV_HIST_KEY = 'magns4-real-ov-history-v2';
+  const DAILY_PANEL_REQ_LIMIT = 100000; // Cloudflare Workers daily free request quota
 
   const urlTheme = new URLSearchParams(window.location.search).get('theme');
   const savedTheme = (function(){ try { return localStorage.getItem(THEME_KEY); } catch(_) { return null; } })();
@@ -1257,6 +1282,19 @@ html[data-theme="glass-light"] .card {
 
   function cssVar(name, fb) {
     return (getComputedStyle(document.documentElement).getPropertyValue(name) || '').trim() || fb;
+  }
+  function escHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  }
+  function smoothPath(pts) {
+    if (pts.length < 2) return '';
+    let d = 'M' + pts[0][0].toFixed(1) + ',' + pts[0][1].toFixed(1);
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[i], p1 = pts[i + 1];
+      const cx = ((p0[0] + p1[0]) / 2).toFixed(1);
+      d += ' C' + cx + ',' + p0[1].toFixed(1) + ' ' + cx + ',' + p1[1].toFixed(1) + ' ' + p1[0].toFixed(1) + ',' + p1[1].toFixed(1);
+    }
+    return d;
   }
 
   window.__recordUserUsageSnapshot = function(idClean, usedGb) {
@@ -1278,197 +1316,282 @@ html[data-theme="glass-light"] .card {
     const pts = (hist && hist.length >= 2)
       ? hist.map(p => p.v)
       : (hist && hist.length === 1 ? [0, hist[0].v] : [0, 0]);
-    const w = 260, h = 52, padY = 7;
+    const w = 260, h = 54, padY = 8;
     const min = Math.min(...pts);
     const max = Math.max(...pts);
     const span = (max - min) || 1;
-    const coords = pts.map((v, i) => {
-      const x = (i / Math.max(1, pts.length - 1)) * w;
-      const y = (h - padY) - ((v - min) / span) * (h - padY * 2);
-      return [Number(x.toFixed(1)), Number(y.toFixed(1))];
-    });
-    const lineD = coords.map((c, i) => (i === 0 ? 'M' : 'L') + c[0] + ',' + c[1]).join(' ');
+    const coords = pts.map((v, i) => [
+      (i / Math.max(1, pts.length - 1)) * w,
+      (h - padY) - ((v - min) / span) * (h - padY * 2)
+    ]);
+    const lineD = smoothPath(coords);
     const areaD = lineD + ' L' + w + ',' + h + ' L0,' + h + ' Z';
     const stroke = paused ? '#64748b' : color;
     const gid = 'sg' + Math.random().toString(36).slice(2, 8);
     return '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" style="width:100%;height:100%;display:block;">'
       + '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1">'
-      + '<stop offset="0%" stop-color="' + stroke + '" stop-opacity="0.42"/>'
+      + '<stop offset="0%" stop-color="' + stroke + '" stop-opacity="0.45"/>'
       + '<stop offset="100%" stop-color="' + stroke + '" stop-opacity="0.02"/>'
       + '</linearGradient></defs>'
       + '<path d="' + areaD + '" fill="url(#' + gid + ')"/>'
-      + '<path d="' + lineD + '" fill="none" stroke="' + stroke + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
+      + '<path d="' + lineD + '" fill="none" stroke="' + stroke + '" stroke-width="2.6" stroke-linecap="round"/>'
       + '</svg>';
   };
 
   function svgAreaChart(labels, s1, s2, name1, name2, c1, c2, muted, border) {
-    const W = 560, H = 200, padL = 38, padR = 12, padT = 14, padB = 26;
+    const W = 640, H = 240, padL = 44, padR = 16, padT = 16, padB = 28;
     const pw = W - padL - padR, ph = H - padT - padB;
-    const maxV = Math.max(1, ...s1, ...s2);
+    const maxV = Math.max(0.5, ...s1, ...s2);
     const n = Math.max(2, labels.length);
-    const xy = (arr) => arr.map((v, i) => [
-      padL + (i / (n - 1)) * pw,
-      padT + ph - (v / maxV) * ph
-    ]);
+    const xy = (arr) => arr.map((v, i) => [padL + (i / (n - 1)) * pw, padT + ph - (v / maxV) * ph]);
     const p1 = xy(s1), p2 = xy(s2);
-    const line = (pts) => pts.map((p, i) => (i === 0 ? 'M' : 'L') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
-    const area = (pts) => line(pts) + ' L' + (padL + pw).toFixed(1) + ',' + (padT + ph) + ' L' + padL + ',' + (padT + ph) + ' Z';
+    const d1 = smoothPath(p1), d2 = smoothPath(p2);
+    const a1 = d1 + ' L' + (padL + pw).toFixed(1) + ',' + (padT + ph) + ' L' + padL + ',' + (padT + ph) + ' Z';
+    const a2 = d2 + ' L' + (padL + pw).toFixed(1) + ',' + (padT + ph) + ' L' + padL + ',' + (padT + ph) + ' Z';
     const grid = [0, 0.25, 0.5, 0.75, 1].map(f => {
       const y = padT + ph - f * ph;
-      return '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="' + border + '" stroke-dasharray="3 3"/>'
-        + '<text x="' + (padL - 6) + '" y="' + (y + 3).toFixed(1) + '" text-anchor="end" fill="' + muted + '" font-size="10" font-family="JetBrains Mono,monospace">' + (maxV * f).toFixed(maxV >= 10 ? 0 : 1) + '</text>';
+      return '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="' + border + '" stroke-dasharray="3 4"/>'
+        + '<text x="' + (padL - 8) + '" y="' + (y + 3).toFixed(1) + '" text-anchor="end" fill="' + muted + '" font-size="10.5" font-family="JetBrains Mono,monospace">' + (maxV * f).toFixed(maxV >= 10 ? 0 : 1) + '</text>';
     }).join('');
     const xticks = labels.map((lb, i) => {
-      if (labels.length > 6 && i % Math.ceil(labels.length / 5) !== 0 && i !== labels.length - 1) return '';
+      if (labels.length > 7 && i % Math.ceil(labels.length / 6) !== 0 && i !== labels.length - 1) return '';
       const x = padL + (i / (n - 1)) * pw;
-      return '<text x="' + x.toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" fill="' + muted + '" font-size="10" font-family="JetBrains Mono,monospace">' + lb + '</text>';
+      return '<text x="' + x.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" fill="' + muted + '" font-size="10.5" font-family="JetBrains Mono,monospace">' + escHtml(lb) + '</text>';
     }).join('');
-    const dots1 = p1.map(p => '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3" fill="' + c1 + '"/>').join('');
-    return '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:100%;display:block;">'
+    const dots1 = p1.map(p => '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.4" fill="' + c1 + '" stroke="var(--color-surface)" stroke-width="1.5"/>').join('');
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;max-height:260px;display:block;">'
       + '<defs>'
-      + '<linearGradient id="m4ovg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="' + c1 + '" stop-opacity="0.42"/><stop offset="100%" stop-color="' + c1 + '" stop-opacity="0.02"/></linearGradient>'
-      + '<linearGradient id="m4ovg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="' + c2 + '" stop-opacity="0.34"/><stop offset="100%" stop-color="' + c2 + '" stop-opacity="0.02"/></linearGradient>'
+      + '<linearGradient id="m4ovg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="' + c1 + '" stop-opacity="0.44"/><stop offset="100%" stop-color="' + c1 + '" stop-opacity="0.01"/></linearGradient>'
+      + '<linearGradient id="m4ovg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="' + c2 + '" stop-opacity="0.34"/><stop offset="100%" stop-color="' + c2 + '" stop-opacity="0.01"/></linearGradient>'
       + '</defs>'
       + grid + xticks
-      + '<path d="' + area(p2) + '" fill="url(#m4ovg2)"/>'
-      + '<path d="' + line(p2) + '" fill="none" stroke="' + c2 + '" stroke-width="2" stroke-linejoin="round"/>'
-      + '<path d="' + area(p1) + '" fill="url(#m4ovg1)"/>'
-      + '<path d="' + line(p1) + '" fill="none" stroke="' + c1 + '" stroke-width="2.6" stroke-linejoin="round"/>'
-      + dots1
-      + '</svg>'
-      + '<div style="display:flex;gap:14px;justify-content:center;font-size:11px;margin-top:4px;color:' + muted + ';">'
-      + '<span style="display:inline-flex;align-items:center;gap:5px;"><i style="width:9px;height:9px;border-radius:99px;background:' + c1 + ';display:inline-block;"></i>' + name1 + '</span>'
-      + '<span style="display:inline-flex;align-items:center;gap:5px;"><i style="width:9px;height:9px;border-radius:99px;background:' + c2 + ';display:inline-block;"></i>' + name2 + '</span>'
+      + '<path d="' + a2 + '" fill="url(#m4ovg2)"/>'
+      + '<path d="' + d2 + '" fill="none" stroke="' + c2 + '" stroke-width="2.2"/>'
+      + '<path d="' + a1 + '" fill="url(#m4ovg1)"/>'
+      + '<path d="' + d1 + '" fill="none" stroke="' + c1 + '" stroke-width="2.8"/>'
+      + dots1 + '</svg>'
+      + '<div style="display:flex;gap:16px;justify-content:center;font-size:11.5px;margin-top:8px;color:' + muted + ';">'
+      + '<span style="display:inline-flex;align-items:center;gap:6px;"><i style="width:10px;height:10px;border-radius:99px;background:' + c1 + ';display:inline-block;"></i>' + name1 + '</span>'
+      + '<span style="display:inline-flex;align-items:center;gap:6px;"><i style="width:10px;height:10px;border-radius:99px;background:' + c2 + ';display:inline-block;"></i>' + name2 + '</span>'
       + '</div>';
   }
 
-  function svgDonut(pct, centerText, subText, c1, c2, track) {
-    const r = 64, circ = 2 * Math.PI * r;
+  function svgDonut(pct, centerText, subText, c1, track) {
+    const r = 68, circ = 2 * Math.PI * r;
     const clamped = Math.max(0, Math.min(100, pct));
     const off = circ - (clamped / 100) * circ;
-    return '<svg viewBox="0 0 160 160" style="width:158px;height:158px;display:block;margin:0 auto;">'
-      + '<circle cx="80" cy="80" r="' + r + '" fill="none" stroke="' + track + '" stroke-width="14"/>'
-      + '<circle cx="80" cy="80" r="' + r + '" fill="none" stroke="' + c1 + '" stroke-width="14" stroke-linecap="round" stroke-dasharray="' + circ.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '" transform="rotate(-90 80 80)" style="transition:stroke-dashoffset .4s ease;"/>'
-      + '<text x="80" y="76" text-anchor="middle" fill="var(--color-text)" font-size="22" font-weight="800" font-family="JetBrains Mono,monospace">' + centerText + '</text>'
-      + '<text x="80" y="96" text-anchor="middle" fill="var(--color-text-muted)" font-size="11">' + subText + '</text>'
+    return '<svg viewBox="0 0 180 180" style="width:176px;height:176px;display:block;margin:0 auto;">'
+      + '<circle cx="90" cy="90" r="' + r + '" fill="none" stroke="' + track + '" stroke-width="15"/>'
+      + '<circle cx="90" cy="90" r="' + r + '" fill="none" stroke="' + c1 + '" stroke-width="15" stroke-linecap="round" stroke-dasharray="' + circ.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '" transform="rotate(-90 90 90)" style="transition:stroke-dashoffset .45s ease;"/>'
+      + '<text x="90" y="84" text-anchor="middle" fill="var(--color-text)" font-size="26" font-weight="800" font-family="JetBrains Mono,monospace">' + centerText + '</text>'
+      + '<text x="90" y="106" text-anchor="middle" fill="var(--color-text-muted)" font-size="11">' + subText + '</text>'
       + '</svg>';
   }
 
-  function svgBarList(items, c1, track) {
-    if (!items.length) return '<div style="text-align:center;padding:24px;font-size:12px;color:var(--color-text-muted);">هنوز کاربری برای نمایش نمودار ثبت نشده است.</div>';
-    const maxV = Math.max(0.01, ...items.map(x => x.val));
+  function svgStackedUserBars(items, c1, c2, track, isFa) {
+    if (!items.length) return '<div style="text-align:center;padding:30px 12px;font-size:12px;color:var(--color-text-muted);">' + (isFa ? 'هنوز کاربری برای نمایش نمودار ثبت نشده است.' : 'No users available yet.') + '</div>';
+    const maxV = Math.max(0.1, ...items.map(x => Math.max(x.used + x.remain, x.used)));
     return items.map(x => {
-      const pct = Math.max(2, Math.round((x.val / maxV) * 100));
-      return '<div style="margin-bottom:9px;">'
-        + '<div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:3px;">'
-        + '<span style="font-weight:600;color:var(--color-text);">' + x.name + '</span>'
-        + '<span dir="ltr" style="font-family:JetBrains Mono,monospace;color:var(--color-text-muted);">' + x.val.toFixed(2) + ' GB</span></div>'
-        + '<div style="height:8px;border-radius:99px;background:' + track + ';overflow:hidden;">'
-        + '<div style="height:100%;width:' + pct + '%;border-radius:99px;background:linear-gradient(90deg,' + c1 + ',var(--color-primary-hover,' + c1 + '));"></div></div></div>';
+      const uw = Math.min(100, Math.round((x.used / maxV) * 100));
+      const rw = Math.min(100 - uw, Math.round((x.remain / maxV) * 100));
+      return '<div style="margin-bottom:11px;">'
+        + '<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;gap:8px;">'
+        + '<span style="font-weight:600;color:var(--color-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escHtml(x.name) + '</span>'
+        + '<span dir="ltr" style="font-family:JetBrains Mono,monospace;font-size:11px;color:var(--color-text-muted);white-space:nowrap;">' + x.used.toFixed(2) + ' / ' + (x.isUnlim ? '∞' : (x.used + x.remain).toFixed(1)) + ' GB</span></div>'
+        + '<div style="height:10px;border-radius:99px;background:' + track + ';overflow:hidden;display:flex;">'
+        + '<div style="height:100%;width:' + uw + '%;background:' + c1 + ';"></div>'
+        + '<div style="height:100%;width:' + rw + '%;background:' + c2 + ';opacity:.36;"></div>'
+        + '</div></div>';
     }).join('');
   }
+
+  function buildUserCardHtml(item, reqsPerGb, primaryCol, trackCol, isFa) {
+    const { u, reqs, isExpired, isAutoDisabled } = item;
+    const idClean = String(u.id || '').replace(/-/g, '').toLowerCase();
+    const usedNum = reqs / reqsPerGb;
+    const usedGb = usedNum.toFixed(2);
+    const limitNum = u.limitTotalReq ? (u.limitTotalReq / reqsPerGb) : 0;
+    const limitGb = limitNum ? limitNum.toFixed(1) : '∞';
+    const pct = limitNum ? Math.min(100, Math.round((reqs / u.limitTotalReq) * 100)) : 0;
+    const expTxt = u.expiryMs ? Math.max(0, Math.ceil((u.expiryMs - Date.now()) / 86400000)) + 'd' : '∞';
+    const shortUuid = '...' + String(u.id || '').slice(-8);
+
+    const hist = window.__recordUserUsageSnapshot(idClean, usedNum);
+    const isPausedState = !!(u.isPaused || isAutoDisabled);
+    const gaugeColor = isExpired ? '#fb7185' : (isPausedState ? '#fbbf24' : (pct >= 90 ? '#fb7185' : primaryCol));
+    const sparkSvg = window.__buildRealSparkSvg(hist, gaugeColor, isPausedState);
+
+    const statusTxt = isExpired ? (isFa ? 'منقضی' : 'Expired') : (isPausedState ? (isFa ? 'متوقف' : 'Paused') : (isFa ? 'فعال' : 'Active'));
+    const statusDot = isExpired ? '#fb7185' : (isPausedState ? '#fbbf24' : '#34d399');
+    const toggleLbl = u.isPaused ? (isFa ? 'فعال' : 'Resume') : (isFa ? 'توقف' : 'Pause');
+    const r = 21, circ = 2 * Math.PI * r, dashOff = (circ - (pct / 100) * circ).toFixed(2);
+
+    return '<div class="m4-user-card">'
+      + '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">'
+        + '<div style="min-width:0;">'
+          + '<h4 style="font-weight:700;font-size:1rem;color:var(--color-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escHtml(u.name || 'User') + '</h4>'
+          + '<div style="margin-top:3px;font-family:JetBrains Mono,monospace;font-size:11px;color:var(--color-text-muted);display:flex;align-items:center;gap:6px;">'
+            + '<span dir="ltr">' + escHtml(shortUuid) + '</span><span>·</span><span>' + escHtml(expTxt) + '</span>'
+          + '</div>'
+        + '</div>'
+        + '<div style="position:relative;width:52px;height:52px;flex-shrink:0;display:flex;align-items:center;justify-content:center;">'
+          + '<svg width="52" height="52" viewBox="0 0 52 52" style="transform:rotate(-90deg);">'
+            + '<circle cx="26" cy="26" r="' + r + '" fill="none" stroke="' + trackCol + '" stroke-width="4.5"/>'
+            + '<circle cx="26" cy="26" r="' + r + '" fill="none" stroke="' + gaugeColor + '" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="' + circ.toFixed(2) + '" stroke-dashoffset="' + dashOff + '"/>'
+          + '</svg>'
+          + '<span style="position:absolute;font-family:JetBrains Mono,monospace;font-size:11px;font-weight:700;color:var(--color-text);">' + pct + '%</span>'
+        + '</div>'
+      + '</div>'
+      + '<div class="m4-spark-box">' + sparkSvg + '</div>'
+      + '<div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;gap:8px;">'
+        + '<span style="display:inline-flex;align-items:center;gap:6px;font-weight:600;color:' + statusDot + ';">'
+          + '<span style="width:8px;height:8px;border-radius:999px;background:' + statusDot + ';display:inline-block;"></span>' + statusTxt
+        + '</span>'
+        + '<span dir="ltr" style="font-family:JetBrains Mono,monospace;font-size:12px;color:var(--color-text);font-variant-numeric:tabular-nums;">' + usedGb + ' / ' + limitGb + ' GB</span>'
+      + '</div>'
+      + '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-top:2px;">'
+        + '<button type="button" onclick="copyUserSubLink(\'' + escHtml(u.id) + '\')" class="m4-btn-sub">' + (isFa ? 'لینک ساب' : 'Sub Link') + '</button>'
+        + '<button type="button" onclick="showUserQR(\'' + escHtml(u.id) + '\')" class="m4-btn-act" style="font-family:JetBrains Mono,monospace;">QR</button>'
+        + '<button type="button" onclick="editUser(\'' + escHtml(u.id) + '\')" class="m4-btn-act">' + (isFa ? 'ویرایش' : 'Edit') + '</button>'
+        + '<button type="button" onclick="togglePauseUser(\'' + escHtml(u.id) + '\')" class="m4-btn-act">' + toggleLbl + '</button>'
+        + '<button type="button" onclick="resetUserTraffic(\'' + escHtml(u.id) + '\')" class="m4-btn-act">' + (isFa ? 'ریست' : 'Reset') + '</button>'
+        + '<button type="button" onclick="deleteUser(\'' + escHtml(u.id) + '\')" class="m4-btn-del" style="margin-inline-start:auto;" title="Delete">×</button>'
+      + '</div>'
+    + '</div>';
+  }
+  window.__m4BuildUserCard = buildUserCardHtml;
 
   window.__updateMagns4RealCharts = function(enriched, reqsPerGb) {
     const isFa = (typeof lang !== 'undefined' ? lang : 'fa') === 'fa';
     const c1 = cssVar('--chart-1', '#22d3ee');
     const c2 = cssVar('--chart-2', '#8b5cf6');
+    const c3 = cssVar('--chart-3', '#10b981');
     const muted = cssVar('--color-text-muted', '#94a3b8');
     const border = cssVar('--color-border', 'rgba(148,163,184,0.2)');
 
     const list = Array.isArray(enriched) ? enriched : [];
-    const rGb = reqsPerGb || 1000000;
-    const totalUsed = list.reduce((s, x) => s + (x.reqs || 0) / rGb, 0);
-    const totalDaily = list.reduce((s, x) => s + (x.dReqs || 0) / rGb, 0);
-    const totalLimit = list.reduce((s, x) => s + (x.u && x.u.limitTotalReq ? x.u.limitTotalReq / rGb : 0), 0);
-    const totalRemain = Math.max(0, totalLimit - totalUsed);
-    const activeCount = list.filter(x => x.u && !x.u.isPaused && !x.isAutoDisabled).length;
+    const rGb = (typeof getRequestsPerGb === 'function' ? getRequestsPerGb() : (reqsPerGb || Number(window.currentConfig?.requestsPerGb) || 6000)) || 6000;
+    const stats = window.__lastPanelStats || null;
 
+    // REAL 100,000 requests/day Cloudflare quota calculation using configured reqsPerGb
+    const sumDailyReqs = list.reduce((s, x) => s + (x.dReqs || 0), 0);
+    const sumTotalReqs = list.reduce((s, x) => s + (x.reqs || 0), 0);
+    const todayReqs = Math.max(stats?.traffic?.dailyRequests || 0, sumDailyReqs);
+    const totalReqs = Math.max(stats?.traffic?.totalRequests || 0, sumTotalReqs);
+    const remainReqs = Math.max(0, DAILY_PANEL_REQ_LIMIT - todayReqs);
+    const dailyCapGb = DAILY_PANEL_REQ_LIMIT / rGb;
+    const todayGb = todayReqs / rGb;
+    const remainDailyGb = remainReqs / rGb;
+    const totalUsedGb = totalReqs / rGb;
+    const dailyPct = Math.min(100, Math.round((todayReqs / DAILY_PANEL_REQ_LIMIT) * 100));
+
+    const activeCount = stats?.users?.active ?? list.filter(x => x.u && !x.u.isPaused && !x.isAutoDisabled && !x.isExpired).length;
+    const pausedCount = stats?.users?.paused ?? list.filter(x => x.u && x.u.isPaused).length;
+    const autoDisCount = stats?.users?.autoDisabled ?? list.filter(x => x.isAutoDisabled).length;
+    const expiredCount = stats?.users?.expired ?? list.filter(x => x.isExpired).length;
+    const totalUsers = stats?.users?.total ?? list.length;
+
+    // Update KPI Quota Header Card in Overview
+    const qSub = document.getElementById('m4-kpi-daily-sub');
+    if (qSub) qSub.textContent = todayReqs.toLocaleString() + ' / 100,000 ' + (isFa ? 'درخواست' : 'req') + ' · ' + dailyPct + '%';
+    const qCap = document.getElementById('m4-kpi-daily-cap');
+    if (qCap) qCap.textContent = (isFa ? 'سقف روزانه: ' : 'Daily cap: ') + dailyCapGb.toFixed(2) + ' GB (' + rGb.toLocaleString() + ' req/GB)';
+
+    // Save real snapshot history for overview smooth area chart
     let ovHist = [];
     try { ovHist = JSON.parse(localStorage.getItem(OV_HIST_KEY) || '[]'); } catch(_) { ovHist = []; }
     if (!Array.isArray(ovHist)) ovHist = [];
     const now = Date.now();
     const label = new Date(now).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     const last = ovHist[ovHist.length - 1];
-    if (list.length > 0 && (!last || Math.abs(last.total - totalUsed) > 0.001 || last.active !== activeCount || (now - last.t) > 120000)) {
-      ovHist.push({ t: now, label, total: Number(totalUsed.toFixed(2)), daily: Number(totalDaily.toFixed(2)), active: activeCount });
+    if ((todayReqs > 0 || totalReqs > 0) && (!last || Math.abs(last.todayGb - todayGb) > 0.001 || Math.abs(last.totalGb - totalUsedGb) > 0.001 || (now - last.t) > 120000)) {
+      ovHist.push({ t: now, label, totalGb: Number(totalUsedGb.toFixed(2)), todayGb: Number(todayGb.toFixed(2)), reqs: todayReqs });
       if (ovHist.length > 20) ovHist = ovHist.slice(-20);
       try { localStorage.setItem(OV_HIST_KEY, JSON.stringify(ovHist)); } catch(_) {}
     }
 
-    const ov = document.getElementById('view-overview');
-    if (ov) {
-      let wrap = document.getElementById('m4-real-overview');
-      if (!wrap) {
-        wrap = document.createElement('div');
-        wrap.id = 'm4-real-overview';
-        wrap.className = 'm4-ov-grid';
-        ov.prepend(wrap);
-      }
+    // 1. Hero Area Chart
+    const heroEl = document.getElementById('m4-ov-hero-chart');
+    if (heroEl) {
       const labels = ovHist.length >= 2 ? ovHist.map(p => p.label) : [isFa ? 'شروع' : 'Start', label];
-      const s1 = ovHist.length >= 2 ? ovHist.map(p => p.total) : [0, Number(totalUsed.toFixed(2))];
-      const s2 = ovHist.length >= 2 ? ovHist.map(p => p.daily) : [0, Number(totalDaily.toFixed(2))];
-      const pct = totalLimit > 0 ? Math.min(100, Math.round((totalUsed / totalLimit) * 100)) : 0;
-
-      const curTheme = document.documentElement.getAttribute('data-theme') || 'aurora';
-      const themeOpts = [
-        ['aurora','شفق قطبی · Aurora'],['glass','شیشه‌ای · Glass'],['glass-light','کریستال · Crystal'],
-        ['ember','اخگر · Ember'],['ocean','اقیانوس · Ocean'],['forest','جنگل · Forest'],
-        ['sunset','غروب · Sunset'],['dracula','دراکولا · Dracula'],['nord','نوردیک · Nord'],
-        ['catppuccin','کاتپوچین · Catppuccin'],['tokyo','توکیو · Tokyo'],['emerald','زمردی · Emerald'],
-        ['sapphire','کبود · Sapphire'],['amethyst','آمیتیست · Amethyst'],['rose','رز · Rose'],
-        ['amber','کهربا · Amber'],['obsidian','ابسیدین · Obsidian'],['sakura','ساکورا · Sakura'],
-        ['mint','نعنایی · Mint'],['bronze','برنزی · Bronze'],['crimson','زرشکی · Crimson'],
-        ['monochrome','تک‌رنگ · Mono']
-      ].map(([k, lbl]) => '<option value="' + k + '"' + (k === curTheme ? ' selected' : '') + '>' + lbl + '</option>').join('');
-
-      wrap.innerHTML =
-        '<div class="m4-panel-box m4-col-8">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">' +
-            '<div>' +
-              '<div style="font-weight:700;font-size:15px;color:var(--color-text);">' + (isFa ? 'نمودار زنده وضعیت و مصرف پنل' : 'Live Panel Traffic & Status') + '</div>' +
-              '<div style="font-size:11px;color:var(--color-text-muted);margin-top:2px;">' + (isFa ? 'متصل به داده‌های واقعی D1 · نسخه ۴.۰.۰' : 'Live Cloudflare D1 telemetry · v4.0.0') + '</div>' +
-            '</div>' +
-            '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
-              '<select id="m4-quick-theme" aria-label="Theme" onchange="window.changeThemeVariant(this.value)" style="background:var(--color-bg-alt);color:var(--color-text);border:1px solid var(--color-border);border-radius:0.65rem;padding:4px 8px;font-size:11px;outline:none;">' + themeOpts + '</select>' +
-              '<span dir="ltr" style="font-family:JetBrains Mono,monospace;font-size:11.5px;color:var(--color-primary);font-weight:700;">' + totalUsed.toFixed(2) + ' GB · ' + activeCount + '/' + list.length + '</span>' +
-            '</div>' +
-          '</div>' +
-          '<div style="min-height:200px;">' + svgAreaChart(labels, s1, s2, isFa ? 'مصرف کل (GB)' : 'Total (GB)', isFa ? 'مصرف امروز (GB)' : 'Today (GB)', c1, c2, muted, border) + '</div>' +
-        '</div>' +
-        '<div class="m4-panel-box m4-col-4" style="display:flex;flex-direction:column;justify-content:space-between;gap:8px;">' +
-          '<div>' +
-            '<div style="font-weight:700;font-size:15px;color:var(--color-text);">' + (isFa ? 'سهمیه کل پنل' : 'Panel Quota') + '</div>' +
-            '<div style="font-size:11px;color:var(--color-text-muted);margin-top:2px;">' + (isFa ? 'مصرف‌شده در برابر باقی‌مانده' : 'Used vs remaining') + '</div>' +
-          '</div>' +
-          svgDonut(totalLimit > 0 ? pct : 0, totalLimit > 0 ? pct + '%' : '∞', totalUsed.toFixed(1) + ' GB', c1, c2, border) +
-          '<div style="display:flex;justify-content:space-between;font-family:JetBrains Mono,monospace;font-size:11px;color:var(--color-text-muted);">' +
-            '<span>' + (isFa ? 'مصرف:' : 'Used:') + ' ' + totalUsed.toFixed(2) + ' GB</span>' +
-            '<span>' + (isFa ? 'باقی:' : 'Left:') + ' ' + (totalLimit > 0 ? totalRemain.toFixed(1) + ' GB' : '∞') + '</span>' +
-          '</div>' +
-        '</div>';
+      const s1 = ovHist.length >= 2 ? ovHist.map(p => p.totalGb) : [0, Number(totalUsedGb.toFixed(2))];
+      const s2 = ovHist.length >= 2 ? ovHist.map(p => p.todayGb) : [0, Number(todayGb.toFixed(2))];
+      heroEl.innerHTML = svgAreaChart(labels, s1, s2, isFa ? 'مصرف کل (GB)' : 'Total (GB)', isFa ? 'مصرف امروز (GB)' : 'Today (GB)', c1, c2, muted, border);
     }
 
-    const usersView = document.getElementById('view-users');
-    if (usersView) {
-      let barCard = document.getElementById('m4-users-bar-card');
-      if (!barCard) {
-        barCard = document.createElement('div');
-        barCard.id = 'm4-users-bar-card';
-        barCard.className = 'm4-panel-box';
-        barCard.style.marginBottom = '1rem';
-        const tblWrap = document.getElementById('tbl-users')?.parentElement;
-        if (tblWrap) tblWrap.before(barCard); else usersView.prepend(barCard);
+    // 2. Real 100,000 req/day Quota Donut
+    const donutEl = document.getElementById('m4-ov-quota-donut');
+    if (donutEl) {
+      donutEl.innerHTML =
+        svgDonut(dailyPct, dailyPct + '%', todayGb.toFixed(2) + ' / ' + dailyCapGb.toFixed(1) + ' GB', dailyPct >= 90 ? '#fb7185' : c1, border)
+        + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;font-size:11.5px;">'
+          + '<div style="padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--color-bg) 55%,transparent);border:1px solid var(--color-border);">'
+            + '<div style="color:var(--color-text-muted);font-size:10.5px;">' + (isFa ? 'مصرف امروز' : 'Used Today') + '</div>'
+            + '<div dir="ltr" style="font-family:JetBrains Mono,monospace;font-weight:700;color:var(--color-text);margin-top:2px;">' + todayReqs.toLocaleString() + '</div>'
+          + '</div>'
+          + '<div style="padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--color-bg) 55%,transparent);border:1px solid var(--color-border);">'
+            + '<div style="color:var(--color-text-muted);font-size:10.5px;">' + (isFa ? 'باقی‌مانده امروز' : 'Remaining') + '</div>'
+            + '<div dir="ltr" style="font-family:JetBrains Mono,monospace;font-weight:700;color:var(--color-primary);margin-top:2px;">' + remainReqs.toLocaleString() + '</div>'
+          + '</div>'
+          + '<div style="padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--color-bg) 55%,transparent);border:1px solid var(--color-border);">'
+            + '<div style="color:var(--color-text-muted);font-size:10.5px;">' + (isFa ? 'معادل حجمی باقی' : 'Remain (GB)') + '</div>'
+            + '<div dir="ltr" style="font-family:JetBrains Mono,monospace;font-weight:700;color:var(--color-text);margin-top:2px;">' + remainDailyGb.toFixed(2) + ' GB</div>'
+          + '</div>'
+          + '<div style="padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--color-bg) 55%,transparent);border:1px solid var(--color-border);">'
+            + '<div style="color:var(--color-text-muted);font-size:10.5px;">' + (isFa ? 'ضریب تبدیل' : 'Req / GB') + '</div>'
+            + '<div dir="ltr" style="font-family:JetBrains Mono,monospace;font-weight:700;color:var(--color-text);margin-top:2px;">' + rGb.toLocaleString() + '</div>'
+          + '</div>'
+        + '</div>';
+    }
+
+    // 3. Users Quota Stacked Comparison (Overview + Users View)
+    const stackedItems = [...list].sort((a, b) => (b.reqs || 0) - (a.reqs || 0)).slice(0, 8).map(x => {
+      const used = (x.reqs || 0) / rGb;
+      const isUnlim = !(x.u && x.u.limitTotalReq);
+      const limit = isUnlim ? used : (x.u.limitTotalReq / rGb);
+      return { name: x.u?.name || 'User', used, remain: Math.max(0, limit - used), isUnlim };
+    });
+    const ovUsersChart = document.getElementById('m4-ov-users-bar');
+    if (ovUsersChart) ovUsersChart.innerHTML = svgStackedUserBars(stackedItems, c1, c2, border, isFa);
+
+    // 4. Status Distribution Card (Overview 5-col right card)
+    const statusChart = document.getElementById('m4-ov-status-bars');
+    if (statusChart) {
+      const rows = [
+        [isFa ? 'فعال' : 'Active', activeCount, '#34d399'],
+        [isFa ? 'متوقف' : 'Paused', pausedCount, '#fbbf24'],
+        [isFa ? 'غیرفعال خودکار' : 'Auto-Disabled', autoDisCount, '#fb7185'],
+        [isFa ? 'منقضی' : 'Expired', expiredCount, '#94a3b8'],
+      ];
+      const maxS = Math.max(1, totalUsers);
+      statusChart.innerHTML = rows.map(([lb, v, col]) => {
+        const w = v > 0 ? Math.max(6, Math.round((v / maxS) * 100)) : 0;
+        return '<div style="margin-bottom:13px;">'
+          + '<div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px;">'
+            + '<span style="color:var(--color-text);font-weight:600;">' + lb + '</span>'
+            + '<span style="font-family:JetBrains Mono,monospace;font-weight:700;color:' + col + ';">' + v + ' / ' + totalUsers + '</span>'
+          + '</div>'
+          + '<div style="height:10px;border-radius:99px;background:' + border + ';overflow:hidden;">'
+            + '<div style="height:100%;width:' + w + '%;border-radius:99px;background:' + col + ';transition:width .4s ease;"></div>'
+          + '</div></div>';
+      }).join('');
+    }
+
+    // 5. Featured Compact User Cards Preview inside Overview (top 3 real users)
+    const featCont = document.getElementById('m4-ov-featured-users');
+    const featCnt = document.getElementById('m4-ov-all-users-count');
+    if (featCnt) featCnt.textContent = isFa ? ('همه کاربران (' + list.length + ')') : ('All users (' + list.length + ')');
+    if (featCont) {
+      if (!list.length) {
+        featCont.innerHTML = '<div class="m4-panel-box" style="grid-column:1/-1;text-align:center;font-size:12px;color:var(--color-text-muted);padding:26px;">' + (isFa ? 'هنوز کاربری ثبت نشده است.' : 'No users created yet.') + '</div>';
+      } else {
+        featCont.innerHTML = list.slice(0, 3).map(it => buildUserCardHtml(it, rGb, c1, border, isFa)).join('');
       }
-      const sorted = [...list].sort((a, b) => (b.reqs || 0) - (a.reqs || 0)).slice(0, 8).map(x => ({
-        name: (x.u?.name || 'User'),
-        val: (x.reqs || 0) / rGb
-      }));
-      barCard.innerHTML =
-        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">' +
-          '<strong style="font-size:14px;color:var(--color-text);">' + (isFa ? 'مقایسه مصرف واقعی کاربران' : 'Real User Traffic Comparison') + '</strong>' +
-          '<span style="font-family:JetBrains Mono,monospace;font-size:11px;color:var(--color-text-muted);">' + list.length + (isFa ? ' کاربر' : ' users') + '</span>' +
-        '</div>' + svgBarList(sorted, c1, border);
     }
+
+    // 6. Top Users Aggregate Bar Card in #view-users
+    const usersBar = document.getElementById('m4-users-bar-chart');
+    if (usersBar) usersBar.innerHTML = svgStackedUserBars(stackedItems, c1, c2, border, isFa);
   };
 
   window.changeThemeVariant = function(val, skipPost) {
@@ -1477,33 +1600,26 @@ html[data-theme="glass-light"] .card {
     try { localStorage.setItem(THEME_KEY, v); } catch(_) {}
     const sel = document.getElementById('theme-selector');
     if (sel && sel.value !== v) sel.value = v;
-    const qsel = document.getElementById('m4-quick-theme');
-    if (qsel && qsel.value !== v) qsel.value = v;
     if (!skipPost) {
       fetch('/api/theme', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ theme: v }) }).catch(() => {});
     }
     if (typeof window.__updateMagns4RealCharts === 'function') {
-      window.__updateMagns4RealCharts(window.__lastEnrichedUsers || [], window.__lastReqsPerGb || 1000000);
+      window.__updateMagns4RealCharts(window.__lastEnrichedUsers || [], window.__lastReqsPerGb || 6000);
     }
     if (typeof renderUsersTable === 'function') { try { renderUsersTable(); } catch(_) {} }
   };
 
-  // Immediate render on DOMContentLoaded — does NOT wait for CDN or login!
   window.addEventListener('DOMContentLoaded', () => {
     const sel = document.getElementById('theme-selector');
     if (sel) sel.value = initialTheme;
-    // Inject quick theme swatch bar right above overview content
-    window.__updateMagns4RealCharts([], 1000000);
+    window.__updateMagns4RealCharts([], 6000);
 
-    // Watch Light/Dark toggle & save independently in magnus-panel-mode
     const modeObs = new MutationObserver(() => {
-      const m = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
-      try { localStorage.setItem(MODE_KEY, m); } catch(_) {}
-      window.__updateMagns4RealCharts(window.__lastEnrichedUsers || [], window.__lastReqsPerGb || 1000000);
+      try { localStorage.setItem(MODE_KEY, document.documentElement.classList.contains('dark') ? 'dark' : 'light'); } catch(_) {}
+      window.__updateMagns4RealCharts(window.__lastEnrichedUsers || [], window.__lastReqsPerGb || 6000);
     });
     modeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
-    // Re-run whenever data arrives
     let checks = 0;
     const iv = setInterval(() => {
       checks++;
@@ -1754,110 +1870,121 @@ html[data-theme="glass-light"] .card {
                       </div>
                   </div>
 
-                  <!-- OVERVIEW VIEW: Architectural Telemetry Matrix -->
+                  <!-- OVERVIEW VIEW: v4.0.0 Preview-Matched Real Telemetry -->
                   <div id="view-overview" class="space-y-5 block">
-                      <!-- Flush 5-Cell Subscriber Telemetry Matrix -->
-                      <div class="magnus-reveal bg-[var(--color-surface)] rounded-2xl border border-[var(--color-border)] overflow-hidden">
-                          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x rtl:sm:divide-x-reverse divide-[var(--color-border)]">
-                              <div class="p-4 sm:p-5 flex flex-col justify-between gap-2">
-                                  <span class="text-[11px] font-mono uppercase tracking-wider" style="color: var(--color-text-muted);" data-i18n="ov_total_users">Total Users</span>
-                                  <p id="ov-total-users" class="text-2xl md:text-3xl font-bold font-mono tabular-nums" style="color: var(--color-text);">-</p>
+                      <!-- Top 4 KPI Summary Cards -->
+                      <div class="m4-kpi-grid">
+                          <div class="m4-kpi-card">
+                              <div class="text-xs" style="color: var(--color-text-muted);" data-i18n="ov_today_traffic">سهمیه مصرفی امروز</div>
+                              <p id="ov-today-traffic" class="mt-1.5 font-mono text-2xl font-bold tabular-nums" style="color: var(--color-text);">- GB</p>
+                              <div class="mt-1 text-[11px] font-mono tabular-nums" style="color: var(--color-primary);" id="m4-kpi-daily-sub">0 / 100,000 req</div>
+                              <div class="mt-0.5 text-[10.5px]" style="color: var(--color-text-muted);" id="m4-kpi-daily-cap">Daily cap: 16.67 GB (6,000 req/GB)</div>
+                              <span id="ov-today-reqs" class="hidden">0</span>
+                          </div>
+                          <div class="m4-kpi-card">
+                              <div class="text-xs" style="color: var(--color-text-muted);" data-i18n="ov_total_traffic">مصرف کل پنل</div>
+                              <p id="ov-total-traffic" class="mt-1.5 font-mono text-2xl font-bold tabular-nums" style="color: var(--color-text);">- GB</p>
+                              <div class="mt-1 text-[11px] font-mono tabular-nums" style="color: var(--color-text-muted);"><span id="ov-total-reqs">-</span> <span data-i18n="ov_requests">درخواست</span></div>
+                          </div>
+                          <div class="m4-kpi-card">
+                              <div class="text-xs" style="color: var(--color-text-muted);" data-i18n="ov_active_users">کاربران فعال</div>
+                              <div class="mt-1.5 flex items-baseline gap-1.5 font-mono text-2xl font-bold tabular-nums">
+                                  <span id="ov-active-users" class="text-emerald-500">-</span>
+                                  <span class="text-sm font-normal" style="color: var(--color-text-muted);">/ <span id="ov-total-users">-</span></span>
                               </div>
-                              <div class="p-4 sm:p-5 flex flex-col justify-between gap-2">
-                                  <span class="text-[11px] font-mono uppercase tracking-wider text-emerald-500" data-i18n="ov_active_users">Active</span>
-                                  <p id="ov-active-users" class="text-2xl md:text-3xl font-bold font-mono tabular-nums text-emerald-500">-</p>
+                              <div class="mt-1 text-[11px]" style="color: var(--color-text-muted);">
+                                  متوقف: <span id="ov-paused-users" class="font-mono text-amber-500">-</span> · غیرفعال: <span id="ov-auto-disabled" class="font-mono text-red-500">-</span> · منقضی: <span id="ov-expired-users" class="font-mono">-</span>
                               </div>
-                              <div class="p-4 sm:p-5 flex flex-col justify-between gap-2">
-                                  <span class="text-[11px] font-mono uppercase tracking-wider text-amber-500" data-i18n="ov_paused_users">Paused</span>
-                                  <p id="ov-paused-users" class="text-2xl md:text-3xl font-bold font-mono tabular-nums text-amber-500">-</p>
-                              </div>
-                              <div class="p-4 sm:p-5 flex flex-col justify-between gap-2">
-                                  <span class="text-[11px] font-mono uppercase tracking-wider text-red-500" data-i18n="ov_auto_disabled">Auto-Disabled</span>
-                                  <p id="ov-auto-disabled" class="text-2xl md:text-3xl font-bold font-mono tabular-nums text-red-500">-</p>
-                              </div>
-                              <div class="col-span-2 sm:col-span-1 p-4 sm:p-5 flex flex-col justify-between gap-2">
-                                  <span class="text-[11px] font-mono uppercase tracking-wider" style="color: var(--color-text-muted);" data-i18n="ov_expired_users">Expired</span>
-                                  <p id="ov-expired-users" class="text-2xl md:text-3xl font-bold font-mono tabular-nums" style="color: var(--color-text-muted);">-</p>
+                          </div>
+                          <div class="m4-kpi-card">
+                              <div class="text-xs" style="color: var(--color-text-muted);" data-i18n="ov_active_conns">اتصالات زنده</div>
+                              <p id="ov-active-conns" class="mt-1.5 font-mono text-2xl font-bold tabular-nums" style="color: var(--color-text);">-</p>
+                              <div class="mt-1 flex items-center justify-between text-[11px] font-mono" style="color: var(--color-text-muted);">
+                                  <span id="ov-version">v4.0.0</span>
+                                  <span class="text-emerald-500 font-semibold">LIVE</span>
                               </div>
                           </div>
                       </div>
 
-                      <!-- Asymmetric 8:4 Segmented Bandwidth & Engine Readout -->
-                      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                          <div class="magnus-reveal lg:col-span-8 bg-[var(--color-surface)] rounded-2xl p-5 sm:p-6 border border-[var(--color-border)] flex flex-col justify-between gap-5">
-                              <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 divide-y sm:divide-y-0 sm:divide-x rtl:sm:divide-x-reverse divide-[var(--color-border)]">
-                                  <div class="space-y-3 sm:pe-5">
-                                      <div class="flex items-baseline justify-between gap-2">
-                                          <span class="text-[11px] font-mono uppercase tracking-wider font-semibold" style="color: var(--color-text-muted);" data-i18n="ov_total_traffic">Total Traffic</span>
-                                          <span class="text-xs font-mono tabular-nums" style="color: var(--color-primary);"><span id="ov-total-reqs">-</span> <span data-i18n="ov_requests">requests</span></span>
-                                      </div>
-                                      <p id="ov-total-traffic" class="text-2xl md:text-3xl font-bold font-mono tabular-nums" style="color: var(--color-text);">- GB</p>
-                                      <div class="gauge-track w-full">
-                                          <div class="gauge-fill-primary w-2/3"></div>
-                                      </div>
-                                  </div>
-                                  <div class="space-y-3 pt-5 sm:pt-0 sm:ps-6">
-                                      <div class="flex items-baseline justify-between gap-2">
-                                          <span class="text-[11px] font-mono uppercase tracking-wider font-semibold" style="color: var(--color-text-muted);" data-i18n="ov_today_traffic">Today's Traffic</span>
-                                          <span class="text-xs font-mono tabular-nums text-emerald-500"><span id="ov-today-reqs">-</span> <span data-i18n="ov_requests">requests</span></span>
-                                      </div>
-                                      <p id="ov-today-traffic" class="text-2xl md:text-3xl font-bold font-mono tabular-nums" style="color: var(--color-text);">- GB</p>
-                                      <div class="gauge-track w-full">
-                                          <div class="gauge-fill-emerald w-1/2"></div>
-                                      </div>
-                                  </div>
+                      <!-- Hero 8:4 Live Area Chart + 100k Daily Quota Donut -->
+                      <div class="m4-ov-grid">
+                          <div class="m4-panel-box m4-col-8">
+                              <div class="mb-3">
+                                  <h2 class="text-base sm:text-lg font-bold" style="color: var(--color-text);">وضعیت زنده و میزان استفاده از پنل</h2>
+                                  <p class="text-xs mt-0.5" style="color: var(--color-text-muted);">رسم شده از داده‌های واقعی مصرف کل و امروز (D1 + ثبت لحظه‌ای)</p>
                               </div>
+                              <div id="m4-ov-hero-chart" style="min-height:220px;"></div>
                           </div>
-
-                          <div class="magnus-reveal lg:col-span-4 bg-[var(--color-surface)] rounded-2xl border border-[var(--color-border)] divide-y divide-[var(--color-border)] flex flex-col justify-between">
-                              <div class="p-5 flex items-baseline justify-between gap-3">
-                                  <div>
-                                      <span class="text-[11px] font-mono uppercase tracking-wider" style="color: var(--color-text-muted);" data-i18n="ov_active_conns">Active Connections</span>
-                                      <p id="ov-active-conns" class="text-2xl font-bold font-mono tabular-nums mt-1" style="color: var(--color-text);">-</p>
-                                  </div>
-                                  <span class="text-[11px] font-mono px-2 py-0.5 rounded border border-[var(--color-border)] bg-[var(--color-bg-alt)]" style="color: var(--color-primary);">LIVE</span>
+                          <div class="m4-panel-box m4-col-4 flex flex-col justify-between gap-2">
+                              <div>
+                                  <h2 class="text-base font-bold" style="color: var(--color-text);">سهمیه روزانه پنل</h2>
+                                  <p class="text-xs mt-0.5" style="color: var(--color-text-muted);">سقف روزانه کلادفلر: ۱۰۰,۰۰۰ درخواست</p>
                               </div>
-                              <div class="p-5 flex items-baseline justify-between gap-3">
-                                  <div>
-                                      <span class="text-[11px] font-mono uppercase tracking-wider" style="color: var(--color-text-muted);" data-i18n="ov_system">System</span>
-                                      <p id="ov-version" class="text-xl font-bold font-mono tabular-nums mt-1" style="color: var(--color-text);">-</p>
-                                  </div>
-                                  <span class="text-[11px] font-mono px-2 py-0.5 rounded border border-emerald-500/30 bg-emerald-500/10 text-emerald-500">MAGNUS</span>
-                              </div>
+                              <div id="m4-ov-quota-donut"></div>
                           </div>
                       </div>
 
-                      <!-- Mechanical Keycap Action Strip -->
-                      <div class="magnus-reveal grid grid-cols-2 lg:grid-cols-4 gap-3">
+                      <!-- 7:5 Users Utilization + User Status Distribution -->
+                      <div class="m4-ov-grid">
+                          <div class="m4-panel-box m4-col-7">
+                              <div class="flex items-center justify-between gap-2 mb-3">
+                                  <div>
+                                      <h3 class="text-base font-bold" style="color: var(--color-text);">مقایسه مصرف و سهمیه باقی‌مانده کاربران</h3>
+                                      <p class="text-xs mt-0.5" style="color: var(--color-text-muted);">مقایسه زنده تمام کاربران واقعی در پنل</p>
+                                  </div>
+                                  <button type="button" onclick="switchTab('users')" class="m4-btn-act">مشاهده کارت‌ها</button>
+                              </div>
+                              <div id="m4-ov-users-bar"></div>
+                          </div>
+                          <div class="m4-panel-box m4-col-5">
+                              <h3 class="text-base font-bold" style="color: var(--color-text);">توزیع وضعیت حساب‌ها</h3>
+                              <p class="text-xs mt-0.5 mb-4" style="color: var(--color-text-muted);">نمای واقعی کاربران فعال، متوقف، خودکار و منقضی</p>
+                              <div id="m4-ov-status-bars"></div>
+                          </div>
+                      </div>
+
+                      <!-- Quick Actions Strip -->
+                      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
                           <button onclick="openAddUserPage()" class="btn-keycap-primary flex items-center justify-center gap-2 px-4 py-3 font-semibold text-xs md:text-sm whitespace-nowrap">
                               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
-                              <span data-i18n="ov_add_user">Add User</span>
+                              <span data-i18n="ov_add_user">افزودن کاربر</span>
                           </button>
                           <button onclick="switchTab('users')" class="btn-keycap flex items-center justify-center gap-2 px-4 py-3 font-semibold text-xs md:text-sm whitespace-nowrap">
                               <svg class="w-4 h-4 shrink-0 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197"></path></svg>
-                              <span data-i18n="ov_manage_users">Manage Users</span>
+                              <span data-i18n="ov_manage_users">مدیریت کاربران</span>
                           </button>
                           <button onclick="exportConfig()" class="btn-keycap flex items-center justify-center gap-2 px-4 py-3 font-semibold text-xs md:text-sm whitespace-nowrap">
                               <svg class="w-4 h-4 shrink-0 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                              <span data-i18n="ov_backup_config">Backup Config</span>
+                              <span data-i18n="ov_backup_config">پشتیبان‌گیری</span>
                           </button>
                           <button onclick="loadDashboard()" class="btn-keycap flex items-center justify-center gap-2 px-4 py-3 font-semibold text-xs md:text-sm whitespace-nowrap">
                               <svg class="w-4 h-4 shrink-0 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-                              <span data-i18n="ov_refresh">Refresh Statistics</span>
+                              <span data-i18n="ov_refresh">بروزرسانی آمار</span>
                           </button>
                       </div>
 
-                      <!-- Activity Ledger -->
-                      <div class="magnus-reveal bg-[var(--color-surface)] rounded-2xl p-5 sm:p-6 border border-[var(--color-border)]">
+                      <!-- Compact User Cards Preview (top 3 real users) -->
+                      <div>
+                          <div class="flex items-center justify-between mb-3">
+                              <h3 class="text-base font-bold" style="color: var(--color-text);">کارت‌های مصرف کاربران</h3>
+                              <button type="button" onclick="switchTab('users')" id="m4-ov-all-users-count" class="text-xs font-semibold hover:underline" style="color: var(--color-primary);">همه کاربران</button>
+                          </div>
+                          <div id="m4-ov-featured-users" class="m4-users-grid"></div>
+                      </div>
+
+                      <!-- Recent Activity Ledger -->
+                      <div class="m4-panel-box">
                           <div class="flex items-center justify-between mb-4 pb-3 border-b border-[var(--color-border)]">
-                              <h3 class="text-xs font-mono uppercase tracking-wider font-bold" style="color: var(--color-text);" data-i18n="ov_recent_activity">Recent Activity</h3>
-                              <button onclick="switchTab('logs')" class="text-xs font-mono font-semibold hover:underline" style="color: var(--color-primary);" data-i18n="ov_view_all">View All →</button>
+                              <h3 class="text-xs font-mono uppercase tracking-wider font-bold" style="color: var(--color-text);" data-i18n="ov_recent_activity">فعالیت‌های اخیر</h3>
+                              <button onclick="switchTab('logs')" class="text-xs font-mono font-semibold hover:underline" style="color: var(--color-primary);" data-i18n="ov_view_all">مشاهده همه ←</button>
                           </div>
                           <div id="ov-activity-list" class="divide-y divide-[var(--color-border)]">
-                              <p class="text-sm text-center py-6" style="color: var(--color-text-muted);" data-i18n="ov_loading">Loading...</p>
+                              <p class="text-sm text-center py-6" style="color: var(--color-text-muted);" data-i18n="ov_loading">در حال بارگذاری...</p>
                           </div>
                       </div>
                   </div>
+
+
 
                   <!-- ENDPOINTS / INFO VIEW -->
                   <div id="view-info" class="hidden space-y-5">
@@ -1929,28 +2056,28 @@ html[data-theme="glass-light"] .card {
                           <div class="space-y-1.5">
                               <label class="block text-[11px] font-mono uppercase tracking-wider font-semibold" style="color: var(--color-text-muted);" data-i18n="lbl_theme_variant">Display Theme</label>
                               <select id="theme-selector" class="w-full px-3.5 py-2.5 text-sm outline-none" onchange="window.changeThemeVariant(this.value)">
-                                  <option value="ember">اخگر · Ember (Default)</option>
-                                  <option value="ocean">اقیانوس · Ocean</option>
-                                  <option value="forest">جنگل · Forest</option>
-                                  <option value="sunset">غروب · Sunset</option>
-                                  <option value="dracula">دراکولا · Dracula</option>
-                                  <option value="glass">شیشه‌ای · Frosted Glass</option>
-                                  <option value="glass-light">شیشه‌ای کریستال · Crystal Glass</option>
-                                  <option value="aurora">شفق قطبی · Aurora</option>
-                                  <option value="nord">نوردیک · Nord Frost</option>
-                                  <option value="catppuccin">کاتپوچین · Catppuccin</option>
-                                  <option value="tokyo">توکیو نایت · Tokyo Night</option>
-                                  <option value="emerald">زمردی · Emerald Grid</option>
-                                  <option value="sapphire">یاقوت کبود · Sapphire</option>
-                                  <option value="amethyst">آمیتیست · Amethyst</option>
-                                  <option value="rose">رز کوارتز · Rose Quartz</option>
-                                  <option value="amber">کهربا · Solar Amber</option>
-                                  <option value="obsidian">ابسیدین · Obsidian</option>
-                                  <option value="sakura">ساکورا · Sakura Dusk</option>
-                                  <option value="mint">نعنایی · Arctic Mint</option>
-                                  <option value="bronze">برنزی · Industrial Bronze</option>
-                                  <option value="crimson">زرشکی · Crimson Edge</option>
-                                  <option value="monochrome">تک‌رنگ · Slate Mono</option>
+                                  <option value="ember">Ember</option>
+                                  <option value="ocean">Ocean</option>
+                                  <option value="forest">Forest</option>
+                                  <option value="sunset">Sunset</option>
+                                  <option value="dracula">Dracula</option>
+                                  <option value="glass">Frosted Glass</option>
+                                  <option value="glass-light">Crystal Glass</option>
+                                  <option value="aurora">Aurora</option>
+                                  <option value="nord">Nord Frost</option>
+                                  <option value="catppuccin">Catppuccin</option>
+                                  <option value="tokyo">Tokyo Night</option>
+                                  <option value="emerald">Emerald Grid</option>
+                                  <option value="sapphire">Sapphire</option>
+                                  <option value="amethyst">Amethyst</option>
+                                  <option value="rose">Rose Quartz</option>
+                                  <option value="amber">Solar Amber</option>
+                                  <option value="obsidian">Obsidian</option>
+                                  <option value="sakura">Sakura Dusk</option>
+                                  <option value="mint">Arctic Mint</option>
+                                  <option value="bronze">Industrial Bronze</option>
+                                  <option value="crimson">Crimson Edge</option>
+                                  <option value="monochrome">Slate Mono</option>
                               </select>
                           </div>
 
@@ -2487,32 +2614,42 @@ proxyip.cmliussss.net" class="w-full px-3.5 py-2.5 font-mono text-sm resize-none
                       </div>
                   </div>
 
-                  <!-- USERS VIEW -->
+                  <!-- USERS VIEW: v4.0.0 Preview-Matched -->
                   <div id="view-users" class="hidden space-y-5">
-                      <!-- Compact Subscriber Ledger Strip -->
-                      <div class="bg-[var(--color-surface)] rounded-2xl border border-[var(--color-border)] overflow-hidden">
-                          <div class="grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x rtl:md:divide-x-reverse divide-[var(--color-border)]">
-                              <div class="p-4 flex items-baseline justify-between gap-2">
-                                  <span class="text-[11px] font-mono uppercase tracking-wider" style="color: var(--color-text-muted);" data-i18n="stat_total_subscribers">Total</span>
-                                  <span id="stat-total-users" class="text-lg font-bold font-mono tabular-nums">0</span>
+                      <!-- Top Aggregate User Consumption Chart Card -->
+                      <div class="m4-panel-box">
+                          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                              <div>
+                                  <h2 class="text-base font-bold" style="color: var(--color-text);">نمای کلی مصرف کاربران</h2>
+                                  <p class="text-xs mt-0.5" style="color: var(--color-text-muted);">هر کاربر داخل کارت اختصاصی با نمودار خطی مصرف و حلقه درصد نمایش داده می‌شود.</p>
                               </div>
-                              <div class="p-4 flex items-baseline justify-between gap-2">
-                                  <span class="text-[11px] font-mono uppercase tracking-wider text-emerald-500" data-i18n="stat_active_paused">Active / Paused</span>
-                                  <span id="stat-active-users" class="text-lg font-bold font-mono tabular-nums">0 / 0</span>
-                              </div>
-                              <div class="p-4 flex items-baseline justify-between gap-2">
-                                  <span class="text-[11px] font-mono uppercase tracking-wider" style="color: var(--color-primary);" data-i18n="stat_cumulative_traffic">Traffic</span>
-                                  <span id="stat-total-traffic" class="text-lg font-bold font-mono tabular-nums">0 GB</span>
-                              </div>
-                              <div class="p-4 flex items-baseline justify-between gap-2">
-                                  <span class="text-[11px] font-mono uppercase tracking-wider text-red-500" data-i18n="stat_auto_disabled">Disabled</span>
-                                  <span id="stat-auto-disabled" class="text-lg font-bold font-mono tabular-nums text-red-500">0</span>
-                              </div>
+                              <button onclick="openAddUserPage()" class="btn-keycap-primary px-4 py-2 text-xs font-semibold whitespace-nowrap shrink-0 self-start" data-i18n="btn_add_user">+ افزودن کاربر جدید</button>
+                          </div>
+                          <div id="m4-users-bar-chart"></div>
+                      </div>
+
+                      <!-- Compact KPI Strip -->
+                      <div class="m4-kpi-grid">
+                          <div class="m4-kpi-card flex items-center justify-between gap-2">
+                              <span class="text-xs" style="color: var(--color-text-muted);" data-i18n="stat_total_subscribers">کل کاربران</span>
+                              <span id="stat-total-users" class="text-lg font-bold font-mono tabular-nums">0</span>
+                          </div>
+                          <div class="m4-kpi-card flex items-center justify-between gap-2">
+                              <span class="text-xs text-emerald-500" data-i18n="stat_active_paused">فعال / متوقف</span>
+                              <span id="stat-active-users" class="text-lg font-bold font-mono tabular-nums">0 / 0</span>
+                          </div>
+                          <div class="m4-kpi-card flex items-center justify-between gap-2">
+                              <span class="text-xs" style="color: var(--color-primary);" data-i18n="stat_cumulative_traffic">ترافیک کل</span>
+                              <span id="stat-total-traffic" class="text-lg font-bold font-mono tabular-nums">0 GB</span>
+                          </div>
+                          <div class="m4-kpi-card flex items-center justify-between gap-2">
+                              <span class="text-xs text-red-500" data-i18n="stat_auto_disabled">غیرفعال</span>
+                              <span id="stat-auto-disabled" class="text-lg font-bold font-mono tabular-nums text-red-500">0</span>
                           </div>
                       </div>
 
                       <!-- Recently Disabled Users Panel -->
-                      <div id="disabled-users-panel" class="hidden bg-[var(--color-surface)] rounded-2xl p-5 border border-red-500/35">
+                      <div id="disabled-users-panel" class="hidden m4-panel-box border-red-500/35">
                           <div class="flex items-center justify-between pb-3 mb-4 border-b border-[var(--color-border)]">
                               <div>
                                   <h3 class="text-xs font-mono uppercase tracking-wider font-bold text-red-500" data-i18n="disabled_panel_title">Recently Disabled Users</h3>
@@ -2523,24 +2660,22 @@ proxyip.cmliussss.net" class="w-full px-3.5 py-2.5 font-mono text-sm resize-none
                           <div id="disabled-users-list" class="space-y-2 max-h-64 overflow-y-auto"></div>
                       </div>
 
-                      <!-- Subscriber Directory -->
-                      <div class="bg-[var(--color-surface)] rounded-2xl p-5 border border-[var(--color-border)]">
-                          <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between mb-5 pb-4 border-b border-[var(--color-border)] gap-3">
-                              <h3 class="text-xs font-mono uppercase tracking-wider font-bold" data-i18n="sub_directory_title">Subscriber Directory</h3>
-                              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                                  <select id="user-status-filter" onchange="renderUsersTable()" class="px-3 py-2 text-xs outline-none">
-                                      <option value="all" data-i18n="filter_all">All Users</option>
-                                      <option value="active" data-i18n="filter_active">Active</option>
-                                      <option value="paused" data-i18n="filter_paused">Paused</option>
-                                      <option value="auto-disabled" data-i18n="filter_auto_disabled">Auto-Disabled</option>
-                                  </select>
-                                  <input type="text" id="user-search-input" onkeyup="renderUsersTable()" placeholder="Find by Name or UUID..." data-i18n="user_search_placeholder" class="px-3 py-2 text-xs outline-none">
-                                  <button onclick="openAddUserPage()" class="btn-keycap-primary px-4 py-2 text-xs font-semibold whitespace-nowrap shrink-0" data-i18n="btn_add_user">+ Add New User</button>
-                              </div>
-                          </div>
-                          <div id="tbl-users" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
+                      <!-- Search & Status Filter Toolbar -->
+                      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                          <input type="text" id="user-search-input" onkeyup="renderUsersTable()" placeholder="جستجوی نام یا UUID کاربر..." data-i18n="user_search_placeholder" class="px-3.5 py-2.5 text-xs outline-none rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] flex-1 sm:max-w-sm">
+                          <select id="user-status-filter" onchange="renderUsersTable()" class="px-3.5 py-2.5 text-xs outline-none rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)]">
+                              <option value="all" data-i18n="filter_all">همه</option>
+                              <option value="active" data-i18n="filter_active">فعال</option>
+                              <option value="paused" data-i18n="filter_paused">متوقف</option>
+                              <option value="auto-disabled" data-i18n="filter_auto_disabled">غیرفعال خودکار</option>
+                          </select>
                       </div>
+
+                      <!-- Compact User Cards Grid -->
+                      <div id="tbl-users" class="m4-users-grid"></div>
                   </div>
+
+
 
                   <!-- PAGE: Add User -->
                   <div id="view-add-user" class="hidden h-full flex flex-col">
@@ -3762,6 +3897,7 @@ proxyip.cmliussss.net" class="w-full px-3.5 py-2.5 font-mono text-sm resize-none
 
               if (statsData.success && statsData.stats) {
                   const s = statsData.stats;
+                  window.__lastPanelStats = s;
                   document.getElementById('ov-total-users').textContent = s.users.total;
                   document.getElementById('ov-active-users').textContent = s.users.active;
                   document.getElementById('ov-paused-users').textContent = s.users.paused;
@@ -3787,6 +3923,7 @@ proxyip.cmliussss.net" class="w-full px-3.5 py-2.5 font-mono text-sm resize-none
                       });
                       if (usageHtml) usageCont.innerHTML = usageHtml;
                   }
+                  if (typeof window.__updateMagns4RealCharts === 'function') { try { window.__updateMagns4RealCharts(window.__lastEnrichedUsers || [], getRequestsPerGb()); } catch(_) {} }
               }
 
               const actList = document.getElementById('ov-activity-list');
@@ -4714,72 +4851,7 @@ proxyip.cmliussss.net" class="w-full px-3.5 py-2.5 font-mono text-sm resize-none
               try { window.__updateMagns4RealCharts(enriched, reqsPerGb); } catch(_) {}
           }
 
-          cont.innerHTML = filtered.map(({ u, reqs, dReqs, isExpired, isAutoDisabled }) => {
-              const idClean = String(u.id || '').replace(/-/g, '').toLowerCase();
-              const usedNum = reqs / reqsPerGb;
-              const usedGb = usedNum.toFixed(2);
-              const limitNum = u.limitTotalReq ? (u.limitTotalReq / reqsPerGb) : 0;
-              const limitGb = limitNum ? limitNum.toFixed(1) : '∞';
-              const pct = limitNum ? Math.min(100, Math.round((reqs / u.limitTotalReq) * 100)) : 0;
-              const expTxt = u.expiryMs ? Math.max(0, Math.ceil((u.expiryMs - Date.now()) / 86400000)) + 'd' : '∞';
-              const shortUuid = '...' + String(u.id || '').slice(-8);
-
-              const hist = window.__recordUserUsageSnapshot ? window.__recordUserUsageSnapshot(idClean, usedNum) : [{ v: 0 }, { v: usedNum }];
-              const isPausedState = !!(u.isPaused || isAutoDisabled);
-              const gaugeColor = isExpired ? '#fb7185' : (isPausedState ? '#fbbf24' : (pct >= 90 ? '#fb7185' : primaryCol));
-              const sparkSvg = window.__buildRealSparkSvg ? window.__buildRealSparkSvg(hist, gaugeColor, isPausedState) : '';
-
-              const statusTxt = isExpired
-                  ? (i18n[lang]?.status_expired || (lang === 'fa' ? 'منقضی' : 'Expired'))
-                  : (u.isPaused || isAutoDisabled
-                      ? (i18n[lang]?.status_paused || (lang === 'fa' ? 'متوقف' : 'Paused'))
-                      : (i18n[lang]?.status_active || (lang === 'fa' ? 'فعال' : 'Active')));
-              const statusDotColor = isExpired ? '#fb7185' : (isPausedState ? '#fbbf24' : '#34d399');
-              const toggleLabel = u.isPaused ? btnResumeText : btnPauseText;
-
-              const r = 21, circ = 2 * Math.PI * r, dashOff = (circ - (pct / 100) * circ).toFixed(2);
-
-              return `
-                  <div class="m4-user-card">
-                      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
-                          <div style="min-width:0;">
-                              <h4 style="font-weight:700;font-size:1rem;color:var(--color-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(u.name || 'User')}</h4>
-                              <div style="margin-top:2px;font-family:JetBrains Mono,monospace;font-size:11px;color:var(--color-text-muted);display:flex;align-items:center;gap:6px;">
-                                  <span dir="ltr">${escapeHtml(shortUuid)}</span>
-                                  <span>·</span>
-                                  <span>${escapeHtml(expTxt)}</span>
-                              </div>
-                          </div>
-                          <div style="position:relative;width:52px;height:52px;flex-shrink:0;display:flex;align-items:center;justify-content:center;">
-                              <svg width="52" height="52" viewBox="0 0 52 52" style="transform:rotate(-90deg);">
-                                  <circle cx="26" cy="26" r="${r}" fill="none" stroke="${trackCol}" stroke-width="4.5"/>
-                                  <circle cx="26" cy="26" r="${r}" fill="none" stroke="${gaugeColor}" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${dashOff}"/>
-                              </svg>
-                              <span style="position:absolute;font-family:JetBrains Mono,monospace;font-size:11px;font-weight:700;color:var(--color-text);">${pct}%</span>
-                          </div>
-                      </div>
-
-                      <div class="m4-spark-box">${sparkSvg}</div>
-
-                      <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;gap:8px;">
-                          <span style="display:inline-flex;align-items:center;gap:6px;font-weight:600;color:${statusDotColor};">
-                              <span style="width:8px;height:8px;border-radius:999px;background:${statusDotColor};display:inline-block;"></span>
-                              ${statusTxt}
-                          </span>
-                          <span dir="ltr" style="font-family:JetBrains Mono,monospace;font-size:12px;color:var(--color-text);font-variant-numeric:tabular-nums;">${usedGb} / ${limitGb} GB</span>
-                      </div>
-
-                      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-top:2px;">
-                          <button type="button" onclick="copyUserSubLink('${u.id}')" class="m4-btn-sub" title="${btnSubText}">${btnSubText}</button>
-                          <button type="button" onclick="showUserQR('${u.id}')" class="m4-btn-act" style="font-family:JetBrains Mono,monospace;" title="QR">QR</button>
-                          <button type="button" onclick="editUser('${u.id}')" class="m4-btn-act">${btnEditText}</button>
-                          <button type="button" onclick="togglePauseUser('${u.id}')" class="m4-btn-act">${toggleLabel}</button>
-                          <button type="button" onclick="resetUserTraffic('${u.id}')" class="m4-btn-act">${btnResetText}</button>
-                          <button type="button" onclick="deleteUser('${u.id}')" class="m4-btn-del" style="margin-inline-start:auto;" title="Delete" aria-label="Delete">×</button>
-                      </div>
-                  </div>
-              `;
-          }).join('');
+          cont.innerHTML = filtered.map(item => window.__m4BuildUserCard ? window.__m4BuildUserCard(item, reqsPerGb, primaryCol, trackCol, lang === 'fa') : '').join('');
       }
             async function resetUserTraffic(uuid) {
           const ok = await showConfirm('Reset Traffic', 'Reset total & daily usage counters for this subscriber to 0?');

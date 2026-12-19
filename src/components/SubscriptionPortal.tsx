@@ -118,7 +118,7 @@ export function SubscriptionPortal({
               <span aria-hidden="true">·</span>
               <span>
                 {isFa ? 'تم همگام:' : 'Synced theme:'}{' '}
-                <strong style={{ color: 'var(--text)' }}>{isFa ? theme.nameFa : theme.nameEn}</strong>
+                <strong style={{ color: 'var(--text)' }}>{theme.nameEn}</strong>
               </span>
             </div>
             <h2 className="mt-1.5 text-2xl font-bold" style={{ color: 'var(--text)' }}>

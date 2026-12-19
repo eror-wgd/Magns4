@@ -962,6 +962,15 @@ html[data-theme="glass-light"] .card {
 (function(){
   const THEME_KEY = 'magnus-v4-theme';
   const MODE_KEY = 'magnus-sub-mode'; // STRICTLY INDEPENDENT from panel!
+  const THEME_NAMES = {
+    ember:'Ember', ocean:'Ocean', forest:'Forest', sunset:'Sunset', dracula:'Dracula',
+    glass:'Frosted Glass', 'glass-light':'Crystal Glass', aurora:'Aurora', nord:'Nord Frost',
+    catppuccin:'Catppuccin', tokyo:'Tokyo Night', emerald:'Emerald Grid', sapphire:'Sapphire',
+    amethyst:'Amethyst', rose:'Rose Quartz', amber:'Solar Amber', obsidian:'Obsidian',
+    sakura:'Sakura Dusk', mint:'Arctic Mint', bronze:'Industrial Bronze', crimson:'Crimson Edge',
+    monochrome:'Slate Mono'
+  };
+
   const urlTheme = new URLSearchParams(window.location.search).get('theme');
   const savedTheme = (function(){ try { return localStorage.getItem(THEME_KEY); } catch(_) { return null; } })();
   const initialTheme = (urlTheme && urlTheme !== 'system') ? urlTheme : ((savedTheme && savedTheme !== 'system') ? savedTheme : (window.__MAGNS4_THEME__ || 'aurora'));
@@ -969,14 +978,30 @@ html[data-theme="glass-light"] .card {
   document.documentElement.setAttribute('data-theme', initialTheme);
   document.documentElement.classList.toggle('dark', initialMode === 'dark');
 
-  let activeTab = 'configs';
+  let activeTab = 'forecast';
 
-  function num(v) {
-    const n = parseFloat(String(v || '').replace(/[^0-9.]/g, ''));
-    return Number.isFinite(n) ? n : 0;
+  function num(v) { const n = parseFloat(String(v || '').replace(/[^0-9.]/g, '')); return Number.isFinite(n) ? n : 0; }
+  function cssVar(n, fb) { return (getComputedStyle(document.documentElement).getPropertyValue(n) || '').trim() || fb; }
+  function smoothPath(pts) {
+    if (pts.length < 2) return '';
+    let d = 'M' + pts[0][0].toFixed(1) + ',' + pts[0][1].toFixed(1);
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[i], p1 = pts[i + 1], cx = ((p0[0] + p1[0]) / 2).toFixed(1);
+      d += ' C' + cx + ',' + p0[1].toFixed(1) + ' ' + cx + ',' + p1[1].toFixed(1) + ' ' + p1[0].toFixed(1) + ',' + p1[1].toFixed(1);
+    }
+    return d;
   }
-  function cssVar(n, fb) {
-    return (getComputedStyle(document.documentElement).getPropertyValue(n) || '').trim() || fb;
+  function miniGauge(pct, color, track, label) {
+    const size = 66, sw = 5.5, r = (size - sw) / 2, circ = 2 * Math.PI * r;
+    const clamped = Math.max(0, Math.min(100, pct));
+    const off = circ - (clamped / 100) * circ;
+    return '<div style="position:relative;width:' + size + 'px;height:' + size + 'px;display:flex;align-items:center;justify-content:center;">'
+      + '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" style="transform:rotate(-90deg);">'
+        + '<circle cx="' + (size/2) + '" cy="' + (size/2) + '" r="' + r + '" fill="none" stroke="' + track + '" stroke-width="' + sw + '"/>'
+        + '<circle cx="' + (size/2) + '" cy="' + (size/2) + '" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="' + sw + '" stroke-linecap="round" stroke-dasharray="' + circ.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"/>'
+      + '</svg>'
+      + '<span style="position:absolute;font-family:JetBrains Mono,monospace;font-size:12px;font-weight:700;color:var(--text-primary);">' + label + '</span>'
+    + '</div>';
   }
   function getRealStats() {
     const used = num(document.getElementById('total-used-val')?.textContent);
@@ -985,11 +1010,11 @@ html[data-theme="glass-light"] .card {
     const remain = isUnlim ? null : Math.max(0, limit - used);
     const dailyUsed = num(document.getElementById('daily-used-val')?.textContent);
     const dailyLimit = num(document.getElementById('daily-limit-val')?.textContent);
-    const uid = (document.querySelector('[title][class*="max-w-"]')?.getAttribute('title') || 'anon').slice(0, 16);
-    const expEl = Array.from(document.querySelectorAll('span')).find(s => /^\d{4}-\d{2}-\d{2}$/.test((s.textContent || '').trim()));
+    const uid = (document.querySelector('[title]')?.getAttribute('title') || 'anon').slice(0, 16);
+    const expTxt = (document.getElementById('m4-exp-date')?.textContent || '').trim();
     let daysLeft = null;
-    if (expEl && !expEl.textContent.trim().startsWith('2099')) {
-      daysLeft = Math.max(0, Math.ceil((new Date(expEl.textContent.trim()).getTime() - Date.now()) / 86400000));
+    if (/^d{4}-d{2}-d{2}/.test(expTxt) && !expTxt.startsWith('2099')) {
+      daysLeft = Math.max(0, Math.ceil((new Date(expTxt.slice(0, 10)).getTime() - Date.now()) / 86400000));
     }
     return { used, limit, isUnlim, remain, dailyUsed, dailyLimit, uid, daysLeft };
   }
@@ -1012,12 +1037,12 @@ html[data-theme="glass-light"] .card {
     const list = Array.isArray(window.__loadedConfigs) ? window.__loadedConfigs : [];
     const counts = {};
     list.forEach(c => {
-      const p = String(c.protocol || 'Other').toUpperCase();
+      const p = String(c.proto || c.protocol || 'Other').toUpperCase();
       const u = String(c.uri || '').toLowerCase();
       let k = p;
       if (u.includes('ech=')) k = p + ' · ECH';
-      else if (u.includes('type=grpc') || u.includes('grpc')) k = p + ' · gRPC';
-      else if (u.includes('type=ws') || u.includes('ws')) k = p + ' · WS';
+      else if (u.includes('grpc')) k = p + ' · gRPC';
+      else if (u.includes('ws')) k = p + ' · WS';
       else if (u.includes('fragment')) k = p + ' · Fragment';
       counts[k] = (counts[k] || 0) + 1;
     });
@@ -1026,6 +1051,10 @@ html[data-theme="glass-light"] .card {
 
   function renderSmartSvg() {
     const isFa = (typeof currentLang !== 'undefined' ? currentLang : 'fa') === 'fa';
+    const curTheme = document.documentElement.getAttribute('data-theme') || 'aurora';
+    const tn = document.getElementById('m4-sub-theme-name');
+    if (tn) tn.textContent = THEME_NAMES[curTheme] || curTheme;
+
     const st = getRealStats();
     const hist = recordHist(st);
     const cfgs = parseRealConfigs();
@@ -1034,117 +1063,104 @@ html[data-theme="glass-light"] .card {
     const border = cssVar('--border-hairline', 'rgba(148,163,184,0.2)');
     const muted = cssVar('--text-secondary', '#94a3b8');
 
-    let sec = document.getElementById('m4-smart-sub-section');
-    if (!sec) {
-      const anchor = document.getElementById('endpoint-vault') || document.querySelector('main');
-      if (!anchor) return;
-      sec = document.createElement('section');
-      sec.id = 'm4-smart-sub-section';
-      sec.className = 'magnus-panel p-5 sm:p-6 space-y-4';
-      sec.innerHTML =
-        '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">' +
-          '<div><h2 id="m4-sh" style="font-size:1rem;font-weight:700;color:var(--text-primary);"></h2>' +
-          '<p id="m4-sc" style="font-size:0.75rem;color:var(--text-secondary);margin-top:2px;"></p></div>' +
-          '<div style="display:flex;gap:4px;padding:4px;border-radius:0.8rem;border:1px solid var(--border-hairline);background:color-mix(in srgb,var(--bg-canvas) 55%,transparent);">' +
-            '<button type="button" class="m4-sub-tab active" data-t="configs"></button>' +
-            '<button type="button" class="m4-sub-tab" data-t="quota"></button>' +
-            '<button type="button" class="m4-sub-tab" data-t="forecast"></button>' +
-          '</div>' +
-        '</div>' +
-        '<div id="m4-skpis" class="m4-smart-kpis"></div>' +
-        '<div id="m4-sbody"></div>';
-      anchor.before(sec);
-      sec.querySelectorAll('.m4-sub-tab').forEach(btn => {
-        btn.addEventListener('click', () => {
-          activeTab = btn.getAttribute('data-t');
-          sec.querySelectorAll('.m4-sub-tab').forEach(b => b.classList.toggle('active', b === btn));
-          renderSmartSvg();
-        });
-      });
-    }
+    const usedPct = st.isUnlim ? 0 : Math.min(100, Math.round((st.used / st.limit) * 100));
+    const remPct = st.isUnlim ? 100 : Math.max(0, 100 - usedPct);
+    const dailyPct = st.dailyLimit > 0 ? Math.min(100, Math.round((st.dailyUsed / st.dailyLimit) * 100)) : 0;
+    const daysPct = st.daysLeft === null ? 100 : Math.min(100, Math.round((st.daysLeft / 30) * 100));
 
-    document.getElementById('m4-sh').textContent = isFa ? 'تحلیل هوشمند مصرف و کانفیگ‌ها' : 'Smart Usage & Config Analytics';
-    document.getElementById('m4-sc').textContent = isFa ? 'مستقیم از داده‌های واقعی سهمیه و کانفیگ‌های بارگذاری‌شده' : 'Live from your real quota and parsed configs';
-    sec.querySelector('[data-t="configs"]').textContent = isFa ? 'تفکیک کانفیگ‌ها' : 'Configs';
-    sec.querySelector('[data-t="quota"]').textContent = isFa ? 'مصرف و باقی‌مانده' : 'Quota';
-    sec.querySelector('[data-t="forecast"]').textContent = isFa ? 'روند و پیش‌بینی' : 'Forecast';
+    const remEl = document.getElementById('m4-remain-val');
+    if (remEl) remEl.textContent = st.isUnlim ? '∞' : (st.remain.toFixed(1) + ' GB');
+    const daysEl = document.getElementById('m4-days-val');
+    if (daysEl) daysEl.textContent = st.daysLeft === null ? '∞' : (st.daysLeft + (isFa ? ' روز' : ' days'));
 
-    const estDays = (!st.isUnlim && st.dailyUsed > 0.05) ? Math.max(0, Math.round(st.remain / st.dailyUsed)) : null;
-    document.getElementById('m4-skpis').innerHTML =
-      '<div class="m4-smart-pill"><div style="font-size:11px;color:var(--text-secondary);">' + (isFa ? 'مصرف واقعی' : 'Used') + '</div><div style="font-family:JetBrains Mono,monospace;font-size:1.1rem;font-weight:700;margin-top:2px;">' + st.used.toFixed(2) + ' GB</div></div>' +
-      '<div class="m4-smart-pill"><div style="font-size:11px;color:var(--text-secondary);">' + (isFa ? 'باقی‌مانده' : 'Remaining') + '</div><div style="font-family:JetBrains Mono,monospace;font-size:1.1rem;font-weight:700;margin-top:2px;color:var(--accent);">' + (st.isUnlim ? '∞' : st.remain.toFixed(2) + ' GB') + '</div></div>' +
-      '<div class="m4-smart-pill"><div style="font-size:11px;color:var(--text-secondary);">' + (isFa ? 'کانفیگ فعال' : 'Live Configs') + '</div><div style="font-family:JetBrains Mono,monospace;font-size:1.1rem;font-weight:700;margin-top:2px;">' + cfgs.total + '</div></div>' +
-      '<div class="m4-smart-pill"><div style="font-size:11px;color:var(--text-secondary);">' + (isFa ? 'دوام تقریبی' : 'Est. Runway') + '</div><div style="font-family:JetBrains Mono,monospace;font-size:1.1rem;font-weight:700;margin-top:2px;">' + (estDays !== null ? estDays + (isFa ? ' روز' : 'd') : (st.daysLeft !== null ? st.daysLeft + (isFa ? ' روز' : 'd') : '∞')) + '</div></div>';
+    const g1 = document.getElementById('m4-g-used');
+    if (g1) g1.innerHTML = miniGauge(usedPct, usedPct >= 90 ? '#fb7185' : c1, border, st.isUnlim ? '∞' : (usedPct + '%'));
+    const g2 = document.getElementById('m4-g-remain');
+    if (g2) g2.innerHTML = miniGauge(remPct, '#10b981', border, st.isUnlim ? '∞' : (remPct + '%'));
+    const g3 = document.getElementById('m4-g-daily');
+    if (g3) g3.innerHTML = miniGauge(dailyPct, c2, border, st.dailyLimit > 0 ? (dailyPct + '%') : '—');
+    const g4 = document.getElementById('m4-g-days');
+    if (g4) g4.innerHTML = miniGauge(daysPct, '#f59e0b', border, st.daysLeft === null ? '∞' : (st.daysLeft + 'd'));
 
     const body = document.getElementById('m4-sbody');
+    if (!body) return;
+
     if (activeTab === 'configs') {
       const entries = Object.entries(cfgs.counts).sort((a, b) => b[1] - a[1]);
       if (!entries.length) {
-        body.innerHTML = '<div style="padding:28px;text-align:center;font-size:12px;color:var(--text-secondary);">' + (isFa ? 'در حال دریافت و دسته‌بندی کانفیگ‌های واقعی شما...' : 'Loading & parsing your live configs...') + '</div>';
+        body.innerHTML = '<div style="padding:32px;text-align:center;font-size:12px;color:var(--text-secondary);">' + (isFa ? 'در حال دریافت و دسته‌بندی کانفیگ‌های واقعی...' : 'Loading live configs...') + '</div>';
       } else {
         const max = Math.max(1, ...entries.map(e => e[1]));
         const pal = [c1, c2, '#10b981', '#f59e0b', '#ec4899', '#3b82f6'];
         body.innerHTML = entries.map(([name, cnt], idx) => {
-          const w = Math.max(4, Math.round((cnt / max) * 100));
+          const w = Math.max(6, Math.round((cnt / max) * 100));
           const col = pal[idx % pal.length];
-          return '<div style="margin-bottom:11px;">'
-            + '<div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px;">'
+          return '<div style="margin-bottom:13px;">'
+            + '<div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px;">'
             + '<span style="font-weight:700;color:var(--text-primary);">' + name + '</span>'
-            + '<span style="font-family:JetBrains Mono,monospace;color:var(--text-secondary);">' + cnt + (isFa ? ' نود' : ' nodes') + '</span></div>'
-            + '<div style="height:10px;border-radius:99px;background:' + border + ';overflow:hidden;">'
+            + '<span style="font-family:JetBrains Mono,monospace;color:var(--text-secondary);">' + cnt + (isFa ? ' کانفیگ' : ' nodes') + '</span></div>'
+            + '<div style="height:11px;border-radius:99px;background:' + border + ';overflow:hidden;">'
             + '<div style="height:100%;width:' + w + '%;border-radius:99px;background:' + col + ';transition:width .4s ease;"></div></div></div>';
         }).join('');
       }
     } else if (activeTab === 'quota') {
-      const pct = st.isUnlim ? 0 : Math.min(100, Math.round((st.used / st.limit) * 100));
-      const r = 70, circ = 2 * Math.PI * r, off = circ - (pct / 100) * circ;
+      const r = 74, circ = 2 * Math.PI * r, off = circ - (usedPct / 100) * circ;
+      const estDays = (!st.isUnlim && st.dailyUsed > 0.05) ? Math.max(0, Math.round(st.remain / st.dailyUsed)) : null;
       body.innerHTML =
-        '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:28px;padding:10px 0;">' +
-          '<svg viewBox="0 0 180 180" style="width:176px;height:176px;">' +
-            '<circle cx="90" cy="90" r="' + r + '" fill="none" stroke="' + border + '" stroke-width="16"/>' +
-            '<circle cx="90" cy="90" r="' + r + '" fill="none" stroke="' + c1 + '" stroke-width="16" stroke-linecap="round" stroke-dasharray="' + circ.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '" transform="rotate(-90 90 90)"/>' +
-            '<text x="90" y="86" text-anchor="middle" fill="var(--text-primary)" font-size="26" font-weight="800" font-family="JetBrains Mono,monospace">' + (st.isUnlim ? '∞' : pct + '%') + '</text>' +
-            '<text x="90" y="108" text-anchor="middle" fill="var(--text-secondary)" font-size="11">' + (isFa ? 'مصرف‌شده' : 'Consumed') + '</text>' +
-          '</svg>' +
-          '<div style="min-width:180px;space-y:8px;font-size:13px;">' +
-            '<div style="margin-bottom:8px;display:flex;justify-content:space-between;gap:18px;"><span style="color:var(--text-secondary);">' + (isFa ? 'مصرف کل:' : 'Total Used:') + '</span><strong style="font-family:JetBrains Mono,monospace;">' + st.used.toFixed(2) + ' GB</strong></div>' +
-            '<div style="margin-bottom:8px;display:flex;justify-content:space-between;gap:18px;"><span style="color:var(--text-secondary);">' + (isFa ? 'باقی‌مانده:' : 'Remaining:') + '</span><strong style="font-family:JetBrains Mono,monospace;color:var(--accent);">' + (st.isUnlim ? '∞' : st.remain.toFixed(2) + ' GB') + '</strong></div>' +
-            '<div style="display:flex;justify-content:space-between;gap:18px;"><span style="color:var(--text-secondary);">' + (isFa ? 'مصرف امروز:' : 'Today:') + '</span><strong style="font-family:JetBrains Mono,monospace;">' + st.dailyUsed.toFixed(2) + ' GB</strong></div>' +
-          '</div>' +
-        '</div>';
+        '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:32px;padding:10px 0;">'
+          + '<svg viewBox="0 0 184 184" style="width:184px;height:184px;">'
+            + '<circle cx="92" cy="92" r="' + r + '" fill="none" stroke="' + border + '" stroke-width="16"/>'
+            + '<circle cx="92" cy="92" r="' + r + '" fill="none" stroke="' + c1 + '" stroke-width="16" stroke-linecap="round" stroke-dasharray="' + circ.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '" transform="rotate(-90 92 92)"/>'
+            + '<text x="92" y="88" text-anchor="middle" fill="var(--text-primary)" font-size="26" font-weight="800" font-family="JetBrains Mono,monospace">' + (st.isUnlim ? '∞' : usedPct + '%') + '</text>'
+            + '<text x="92" y="110" text-anchor="middle" fill="var(--text-secondary)" font-size="11">' + (isFa ? 'مصرف‌شده' : 'Consumed') + '</text>'
+          + '</svg>'
+          + '<div style="min-width:210px;font-size:13px;display:flex;flex-direction:column;gap:10px;">'
+            + '<div style="display:flex;justify-content:space-between;gap:20px;"><span style="color:var(--text-secondary);">' + (isFa ? 'مصرف کل' : 'Total Used') + '</span><strong style="font-family:JetBrains Mono,monospace;">' + st.used.toFixed(2) + ' GB</strong></div>'
+            + '<div style="display:flex;justify-content:space-between;gap:20px;"><span style="color:var(--text-secondary);">' + (isFa ? 'باقی‌مانده' : 'Remaining') + '</span><strong style="font-family:JetBrains Mono,monospace;color:var(--accent);">' + (st.isUnlim ? '∞' : st.remain.toFixed(2) + ' GB') + '</strong></div>'
+            + '<div style="display:flex;justify-content:space-between;gap:20px;"><span style="color:var(--text-secondary);">' + (isFa ? 'مصرف امروز' : 'Today') + '</span><strong style="font-family:JetBrains Mono,monospace;">' + st.dailyUsed.toFixed(2) + ' GB</strong></div>'
+            + '<div style="display:flex;justify-content:space-between;gap:20px;"><span style="color:var(--text-secondary);">' + (isFa ? 'دوام تقریبی' : 'Est. Runway') + '</span><strong style="font-family:JetBrains Mono,monospace;">' + (estDays !== null ? estDays + (isFa ? ' روز' : 'd') : (st.daysLeft !== null ? st.daysLeft + (isFa ? ' روز' : 'd') : '∞')) + '</strong></div>'
+          + '</div>'
+        + '</div>';
     } else {
       const basePts = hist.length >= 2 ? hist.map(p => p.v) : [0, st.used];
       const baseLbl = hist.length >= 2 ? hist.map(p => p.label) : [isFa ? 'شروع' : 'Start', isFa ? 'اکنون' : 'Now'];
       const pace = st.dailyUsed > 0.01 ? st.dailyUsed : 0;
       const projLbl = [...baseLbl], projVals = [...basePts];
       for (let d = 1; d <= 5; d++) {
-        projLbl.push(isFa ? ('+' + d + ' روز') : ('+' + d + 'd'));
+        projLbl.push('+' + d + (isFa ? 'ر' : 'd'));
         const nv = st.used + pace * d;
         projVals.push(Number((!st.isUnlim ? Math.min(st.limit, nv) : nv).toFixed(2)));
       }
-      const W = 560, H = 200, padL = 38, padR = 14, padT = 14, padB = 26;
+      const W = 640, H = 250, padL = 44, padR = 16, padT = 18, padB = 30;
       const pw = W - padL - padR, ph = H - padT - padB;
-      const maxV = Math.max(1, ...projVals);
+      const maxV = Math.max(0.5, ...projVals);
       const xy = (v, i) => [padL + (i / Math.max(1, projVals.length - 1)) * pw, padT + ph - (v / maxV) * ph];
       const actCount = basePts.length;
       const actPts = projVals.slice(0, actCount).map((v, i) => xy(v, i));
       const frcPts = projVals.slice(actCount - 1).map((v, i) => xy(v, i + actCount - 1));
-      const pathOf = (arr) => arr.map((p, i) => (i === 0 ? 'M' : 'L') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
-      const areaD = pathOf(actPts) + ' L' + actPts[actPts.length - 1][0].toFixed(1) + ',' + (padT + ph) + ' L' + padL + ',' + (padT + ph) + ' Z';
-      const xticks = projLbl.map((lb, i) => '<text x="' + xy(0, i)[0].toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" fill="' + muted + '" font-size="10" font-family="JetBrains Mono,monospace">' + lb + '</text>').join('');
-      const grid = [0, 0.5, 1].map(f => {
+      const dAct = smoothPath(actPts), dFrc = smoothPath(frcPts);
+      const areaD = dAct + ' L' + actPts[actPts.length - 1][0].toFixed(1) + ',' + (padT + ph) + ' L' + padL + ',' + (padT + ph) + ' Z';
+      const xticks = projLbl.map((lb, i) => '<text x="' + xy(0, i)[0].toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" fill="' + muted + '" font-size="10.5" font-family="JetBrains Mono,monospace">' + lb + '</text>').join('');
+      const grid = [0, 0.25, 0.5, 0.75, 1].map(f => {
         const y = padT + ph - f * ph;
-        return '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="' + border + '" stroke-dasharray="3 3"/>'
-          + '<text x="' + (padL - 6) + '" y="' + (y + 3) + '" text-anchor="end" fill="' + muted + '" font-size="10" font-family="JetBrains Mono,monospace">' + (maxV * f).toFixed(1) + '</text>';
+        return '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="' + border + '" stroke-dasharray="3 4"/>'
+          + '<text x="' + (padL - 8) + '" y="' + (y + 3).toFixed(1) + '" text-anchor="end" fill="' + muted + '" font-size="10.5" font-family="JetBrains Mono,monospace">' + (maxV * f).toFixed(1) + '</text>';
       }).join('');
+      const dots = actPts.map(p => '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.6" fill="' + c1 + '" stroke="var(--bg-surface)" stroke-width="1.6"/>').join('');
       body.innerHTML =
-        '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:220px;display:block;">' +
-          '<defs><linearGradient id="m4subfg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="' + c1 + '" stop-opacity="0.4"/><stop offset="100%" stop-color="' + c1 + '" stop-opacity="0.02"/></linearGradient></defs>' +
-          grid + xticks +
-          '<path d="' + areaD + '" fill="url(#m4subfg)"/>' +
-          '<path d="' + pathOf(actPts) + '" fill="none" stroke="' + c1 + '" stroke-width="2.6" stroke-linejoin="round"/>' +
-          '<path d="' + pathOf(frcPts) + '" fill="none" stroke="' + c2 + '" stroke-width="2.2" stroke-dasharray="5 5"/>' +
-        '</svg>';
+        '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;max-height:270px;display:block;">'
+          + '<defs><linearGradient id="m4subfg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="' + c1 + '" stop-opacity="0.45"/><stop offset="100%" stop-color="' + c1 + '" stop-opacity="0.01"/></linearGradient></defs>'
+          + grid + xticks
+          + '<path d="' + areaD + '" fill="url(#m4subfg)"/>'
+          + '<path d="' + dAct + '" fill="none" stroke="' + c1 + '" stroke-width="2.8"/>'
+          + '<path d="' + dFrc + '" fill="none" stroke="' + c2 + '" stroke-width="2.2" stroke-dasharray="6 5"/>'
+          + dots
+        + '</svg>'
+        + '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:16px;font-size:11.5px;margin-top:8px;color:' + muted + ';">'
+          + '<span style="display:inline-flex;align-items:center;gap:6px;"><i style="width:10px;height:10px;border-radius:99px;background:' + c1 + ';display:inline-block;"></i>' + (isFa ? 'مصرف واقعی ثبت‌شده' : 'Recorded Usage') + '</span>'
+          + '<span style="display:inline-flex;align-items:center;gap:6px;"><i style="width:10px;height:10px;border-radius:99px;background:' + c2 + ';display:inline-block;"></i>' + (isFa ? 'پیش‌بینی ۵ روز آینده (نرخ امروز)' : '5-day Forecast') + '</span>'
+          + '<span style="font-family:JetBrains Mono,monospace;color:var(--text-primary);">' + cfgs.total + (isFa ? ' کانفیگ فعال' : ' live configs') + '</span>'
+        + '</div>';
     }
   }
 
@@ -1155,6 +1171,13 @@ html[data-theme="glass-light"] .card {
     }
   });
   window.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.m4-sub-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeTab = btn.getAttribute('data-t');
+        document.querySelectorAll('.m4-sub-tab').forEach(b => b.classList.toggle('active', b === btn));
+        renderSmartSvg();
+      });
+    });
     const modeObs = new MutationObserver(() => {
       try { localStorage.setItem(MODE_KEY, document.documentElement.classList.contains('dark') ? 'dark' : 'light'); } catch(_) {}
       setTimeout(renderSmartSvg, 40);
@@ -1171,6 +1194,46 @@ html[data-theme="glass-light"] .card {
   window.__renderMagns4SmartSub = renderSmartSvg;
 })();
 </script>
+<style id="magns4-sub-v4-layout">
+  .m4-sub-kpi-grid { display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: 1rem; }
+  @media (min-width: 640px) { .m4-sub-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1200px) { .m4-sub-kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .m4-sub-kpi-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 1.15rem;
+    padding: 1.15rem 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    backdrop-filter: blur(var(--glass-blur, 0px));
+    -webkit-backdrop-filter: blur(var(--glass-blur, 0px));
+  }
+  .m4-sub-tab-bar {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 0.85rem;
+    border: 1px solid var(--border-hairline);
+    background: color-mix(in srgb, var(--bg-canvas) 60%, transparent);
+  }
+  .m4-sub-tab {
+    border-radius: 0.65rem;
+    padding: 0.42rem 0.8rem;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    transition: all 160ms ease;
+    white-space: nowrap;
+  }
+  .m4-sub-tab.active {
+    background: linear-gradient(135deg, var(--accent), var(--accent-alt));
+    color: #fff;
+    box-shadow: 0 4px 14px -4px color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+</style>
 </head>
 <body>
   <div id="scroll-progress" aria-hidden="true"></div>
@@ -1211,97 +1274,100 @@ html[data-theme="glass-light"] .card {
   </header>
 
   <main id="top" class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-9 space-y-5">
-    <!-- Hero Account Header Ledger -->
-    <section id="account-summary" data-reveal class="magnus-panel p-6 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-      <div class="space-y-2 min-w-0">
-        <p class="text-xs font-mono font-semibold" style="color: var(--accent);" data-i18n="portalKicker">Magnus Subscription Terminal</p>
-        <h1 id="user-badge" class="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight truncate" style="color: var(--text-primary); text-wrap: balance;">
+    <!-- Hero Account Header Banner -->
+    <section id="account-summary" data-reveal class="magnus-panel p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div class="space-y-1.5 min-w-0">
+        <div class="flex flex-wrap items-center gap-2 text-xs font-mono" style="color: var(--text-secondary);">
+          <span style="color: var(--accent); font-weight: 700;" data-i18n="portalKicker">Magnus Portal · v4.0.0</span>
+          <span aria-hidden="true">·</span>
+          <span id="status-badge" class="font-bold">__STATUS_CODE__</span>
+          <span aria-hidden="true">·</span>
+          <span>Theme: <strong id="m4-sub-theme-name" style="color: var(--text-primary);">Aurora</strong></span>
+        </div>
+        <h1 id="user-badge" class="font-display text-2xl sm:text-3xl font-bold tracking-tight truncate" style="color: var(--text-primary);">
           __USER_NAME__
         </h1>
         <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono tabular-nums" style="color: var(--text-secondary);">
-          <span id="status-badge" class="font-bold">__STATUS_CODE__</span>
+          <span class="truncate max-w-[200px]" title="__USER_ID__">__USER_ID__</span>
           <span aria-hidden="true">·</span>
-          <span><span data-i18n="expires">Expires</span>: __EXPIRY_DATE__</span>
-          <span aria-hidden="true">·</span>
-          <span>IP: <span id="client-ip">Detecting...</span></span>
+          <span>IP: <span id="client-ip">...</span></span>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-        <a href="https://t.me/KhodePICKO" target="_blank" rel="noopener noreferrer" class="btn-secondary px-4 py-2.5 text-xs flex items-center gap-2 whitespace-nowrap shrink-0">
-          <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.07-.2-.08-.06-.19-.04-.27-.02-.12.02-1.96 1.25-5.54 3.69-.52.36-1 .53-1.42.52-.47-.01-1.37-.26-2.03-.48-.82-.27-1.47-.42-1.42-.88.03-.24.37-.49 1.03-.74 4.04-1.76 6.74-2.92 8.09-3.48 3.85-1.6 4.65-1.88 5.17-1.89.11 0 .37.03.54.17.14.12.18.28.2.45-.02.07-.02.18-.03.25z"/></svg>
-          <span class="font-mono">support: t.me/KhodePICKO</span>
-        </a>
-        <button onclick="copyLink('link-normal')" class="btn-primary px-5 py-2.5 text-xs flex items-center gap-2 whitespace-nowrap shrink-0">
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button onclick="copyLink('link-normal')" class="btn-primary px-4 py-2.5 text-xs flex items-center gap-2 whitespace-nowrap shrink-0">
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
           <span data-i18n="copyUniversal">Copy Subscription</span>
         </button>
+        <button onclick="showQRModal(document.getElementById('link-normal').value)" class="btn-secondary px-3.5 py-2.5 text-xs font-mono flex items-center gap-1.5 whitespace-nowrap shrink-0">
+          <span>QR</span>
+        </button>
+        <a href="https://t.me/KhodePICKO" target="_blank" rel="noopener noreferrer" class="btn-secondary px-3.5 py-2.5 text-xs font-mono whitespace-nowrap shrink-0" style="color: var(--accent);">
+          <span>t.me/KhodePICKO</span>
+        </a>
       </div>
     </section>
 
-    <!-- Quota & Subscriber Readout Grid -->
-    <section class="grid grid-cols-1 md:grid-cols-3 gap-5">
-      <!-- Total Usage Meter -->
-      <div data-reveal class="magnus-panel p-5 flex items-center justify-between gap-4">
-        <div class="space-y-2 min-w-0 flex-1">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-semibold" style="color: var(--text-secondary);" data-i18n="totalUsage">Total Usage</span>
-            <span class="text-[11px] font-mono" style="color: var(--text-muted);" data-i18n="lifetimeQuota">Cycle</span>
-          </div>
-          <div class="flex items-baseline gap-1.5 font-mono tabular-nums">
-            <span class="text-2xl font-bold" id="total-used-val" style="color: var(--text-primary);">__TOTAL_GB__</span>
-            <span class="text-xs" style="color: var(--text-secondary);">/ <span id="total-limit-val">__LIMIT_TOTAL_GB__</span> GB</span>
-          </div>
-          <div id="total-bar" class="pt-1">__TOTAL_PROGRESS__</div>
+    <!-- 4 Radial Gauge KPI Cards (preview-matched, 100% real data) -->
+    <section class="m4-sub-kpi-grid">
+      <div class="m4-sub-kpi-card">
+        <div class="min-w-0">
+          <p class="text-xs" style="color: var(--text-secondary);" data-i18n="totalUsage">حجم مصرف‌شده</p>
+          <p class="mt-1 font-mono text-2xl font-bold tabular-nums" style="color: var(--text-primary);"><span id="total-used-val">__TOTAL_GB__</span> <span class="text-xs font-normal" style="color: var(--text-muted);">GB</span></p>
+          <p class="mt-1 text-[11px]" style="color: var(--text-muted);">از کل <span id="total-limit-val" class="font-mono">__LIMIT_TOTAL_GB__</span> GB</p>
+          <div id="total-bar" class="hidden">__TOTAL_PROGRESS__</div>
         </div>
-        <svg id="total-ring" class="w-16 h-16 shrink-0 -rotate-90" viewBox="0 0 64 64" aria-hidden="true">
-          <circle cx="32" cy="32" r="25" fill="none" stroke="var(--bg-subtle)" stroke-width="5.5"/>
-          <circle id="ring-total" class="ring-arc" cx="32" cy="32" r="25" fill="none" stroke="var(--accent)" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="157.08" stroke-dashoffset="157.08"/>
-        </svg>
+        <div id="m4-g-used" class="shrink-0"></div>
+        <svg id="total-ring" class="hidden" viewBox="0 0 64 64"><circle id="ring-total" cx="32" cy="32" r="25"/></svg>
       </div>
 
-      <!-- Daily Usage Meter -->
-      <div data-reveal class="magnus-panel p-5 flex items-center justify-between gap-4">
-        <div class="space-y-2 min-w-0 flex-1">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-semibold" style="color: var(--text-secondary);" data-i18n="dailyUsage">Daily Usage</span>
-            <span class="text-[11px] font-mono" style="color: var(--text-muted);" data-i18n="dailyReset">24h Window</span>
-          </div>
-          <div class="flex items-baseline gap-1.5 font-mono tabular-nums">
-            <span class="text-2xl font-bold" id="daily-used-val" style="color: var(--text-primary);">__DAILY_GB__</span>
-            <span class="text-xs" style="color: var(--text-secondary);">/ <span id="daily-limit-val">__LIMIT_DAILY_GB__</span> GB</span>
-          </div>
-          <div id="daily-bar" class="pt-1">__DAILY_PROGRESS__</div>
+      <div class="m4-sub-kpi-card">
+        <div class="min-w-0">
+          <p class="text-xs" style="color: var(--text-secondary);">حجم باقی‌مانده</p>
+          <p id="m4-remain-val" class="mt-1 font-mono text-2xl font-bold tabular-nums" style="color: var(--accent);">—</p>
+          <p class="mt-1 text-[11px]" style="color: var(--text-muted);">در دسترس روی تمام نودها</p>
         </div>
-        <svg id="daily-ring" class="w-16 h-16 shrink-0 -rotate-90" viewBox="0 0 64 64" aria-hidden="true">
-          <circle cx="32" cy="32" r="25" fill="none" stroke="var(--bg-subtle)" stroke-width="5.5"/>
-          <circle id="ring-daily" class="ring-arc" cx="32" cy="32" r="25" fill="none" stroke="var(--accent-alt)" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="157.08" stroke-dashoffset="157.08"/>
-        </svg>
+        <div id="m4-g-remain" class="shrink-0"></div>
       </div>
 
-      <!-- Subscriber Metadata & Telegram Support -->
-      <div data-reveal class="magnus-panel p-5 flex flex-col justify-between gap-3">
-        <div class="space-y-2 text-xs">
-          <div class="flex items-center justify-between gap-3 pb-1.5 border-b" style="border-color: var(--border-hairline);">
-            <span style="color: var(--text-secondary);" data-i18n="userIdLabel">User ID</span>
-            <span class="font-mono tabular-nums truncate max-w-[165px]" title="__USER_ID__" style="color: var(--text-primary);">__USER_ID__</span>
-          </div>
-          <div class="flex items-center justify-between gap-3 pb-1.5 border-b" style="border-color: var(--border-hairline);">
-            <span style="color: var(--text-secondary);" data-i18n="expires">Expires</span>
-            <span class="font-mono tabular-nums" style="color: var(--text-primary);">__EXPIRY_DATE__</span>
-          </div>
-          <div class="flex items-center justify-between gap-3">
-            <span style="color: var(--text-secondary);" data-i18n="supportLabel">Support</span>
-            <a href="https://t.me/KhodePICKO" target="_blank" rel="noopener noreferrer" class="font-mono font-bold hover:underline" style="color: var(--accent);">
-              support: t.me/KhodePICKO
-            </a>
-          </div>
+      <div class="m4-sub-kpi-card">
+        <div class="min-w-0">
+          <p class="text-xs" style="color: var(--text-secondary);" data-i18n="dailyUsage">سهمیه روزانه</p>
+          <p class="mt-1 font-mono text-2xl font-bold tabular-nums" style="color: var(--text-primary);"><span id="daily-used-val">__DAILY_GB__</span> <span class="text-xs font-normal" style="color: var(--text-muted);">/ <span id="daily-limit-val">__LIMIT_DAILY_GB__</span> GB</span></p>
+          <p class="mt-1 text-[11px]" style="color: var(--text-muted);">ریست خودکار ساعت ۰۰:۰۰</p>
+          <div id="daily-bar" class="hidden">__DAILY_PROGRESS__</div>
         </div>
-        <p class="text-[11px] leading-relaxed" style="color: var(--text-muted);" data-i18n="supportDesc">
-          Need assistance or configuration help? Reach out directly via Telegram support.
-        </p>
+        <div id="m4-g-daily" class="shrink-0"></div>
+        <svg id="daily-ring" class="hidden" viewBox="0 0 64 64"><circle id="ring-daily" cx="32" cy="32" r="25"/></svg>
+      </div>
+
+      <div class="m4-sub-kpi-card">
+        <div class="min-w-0">
+          <p class="text-xs" style="color: var(--text-secondary);">زمان باقی‌مانده</p>
+          <p id="m4-days-val" class="mt-1 font-mono text-2xl font-bold tabular-nums" style="color: var(--text-primary);">∞</p>
+          <p id="m4-exp-date" class="mt-1 text-[11px] font-mono" style="color: var(--text-muted);">__EXPIRY_DATE__</p>
+        </div>
+        <div id="m4-g-days" class="shrink-0"></div>
       </div>
     </section>
+
+    <!-- Large Smart Analytics Card (Zero-CDN Pure SVG, Real Data Only) -->
+    <section id="m4-smart-sub-section" class="magnus-panel p-5 sm:p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 id="m4-sh" class="text-base sm:text-lg font-bold" style="color: var(--text-primary);">نمودار جامع مصرف و کانفیگ‌ها</h2>
+          <p id="m4-sc" class="text-xs mt-0.5" style="color: var(--text-secondary);">بر پایه داده‌های واقعی سهمیه، تاریخچه مصرف و کانفیگ‌های بارگذاری‌شده</p>
+        </div>
+        <div class="m4-sub-tab-bar">
+          <button type="button" class="m4-sub-tab active" data-t="forecast">روند و پیش‌بینی</button>
+          <button type="button" class="m4-sub-tab" data-t="configs">تفکیک کانفیگ‌ها</button>
+          <button type="button" class="m4-sub-tab" data-t="quota">سهمیه کل</button>
+        </div>
+      </div>
+      <div id="m4-sbody"></div>
+    </section>
+
+
 
     <!-- Interactive Endpoint Console -->
     <section id="endpoint-vault" data-reveal class="magnus-panel p-6 space-y-4">

@@ -94,7 +94,7 @@ export function ThemePickerModal({
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="truncate text-xs font-bold" style={{ color: 'var(--text)' }}>
-                          {isFa ? t.nameFa : t.nameEn}
+                          {t.nameEn}
                         </span>
                         {selected && (
                           <span

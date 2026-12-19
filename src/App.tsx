@@ -254,7 +254,7 @@ export default function App() {
     const chosen = getThemeById(id);
     showToast(
       isFa
-        ? `تم «${chosen.nameFa}» روی پنل و ساب اعمال شد`
+        ? `تم «${chosen.nameEn}» روی پنل و ساب اعمال شد`
         : `Theme "${chosen.nameEn}" synced to Panel & Sub`
     );
   };
