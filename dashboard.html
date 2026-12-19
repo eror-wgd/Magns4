@@ -1906,19 +1906,18 @@ html[data-theme="glass-light"] .card {
                           </div>
                       </div>
 
-                      <!-- Hero 8:4 Live Area Chart + 100k Daily Quota Donut -->
+                      <!-- Hero 8:4 Live Area Chart + Daily Quota Donut -->
                       <div class="m4-ov-grid">
                           <div class="m4-panel-box m4-col-8">
                               <div class="mb-3">
-                                  <h2 class="text-base sm:text-lg font-bold" style="color: var(--color-text);">وضعیت زنده و میزان استفاده از پنل</h2>
-                                  <p class="text-xs mt-0.5" style="color: var(--color-text-muted);">رسم شده از داده‌های واقعی مصرف کل و امروز (D1 + ثبت لحظه‌ای)</p>
+                                  <h2 class="text-base sm:text-lg font-bold" style="color: var(--color-text);">وضعیت و مصرف پنل</h2>
                               </div>
                               <div id="m4-ov-hero-chart" style="min-height:220px;"></div>
                           </div>
                           <div class="m4-panel-box m4-col-4 flex flex-col justify-between gap-2">
                               <div>
                                   <h2 class="text-base font-bold" style="color: var(--color-text);">سهمیه روزانه پنل</h2>
-                                  <p class="text-xs mt-0.5" style="color: var(--color-text-muted);">سقف روزانه کلادفلر: ۱۰۰,۰۰۰ درخواست</p>
+                                  <p class="text-xs mt-0.5" style="color: var(--color-text-muted);">سقف درخواست روزانه: ۱۰۰,۰۰۰</p>
                               </div>
                               <div id="m4-ov-quota-donut"></div>
                           </div>
@@ -1928,17 +1927,13 @@ html[data-theme="glass-light"] .card {
                       <div class="m4-ov-grid">
                           <div class="m4-panel-box m4-col-7">
                               <div class="flex items-center justify-between gap-2 mb-3">
-                                  <div>
-                                      <h3 class="text-base font-bold" style="color: var(--color-text);">مقایسه مصرف و سهمیه باقی‌مانده کاربران</h3>
-                                      <p class="text-xs mt-0.5" style="color: var(--color-text-muted);">مقایسه زنده تمام کاربران واقعی در پنل</p>
-                                  </div>
+                                  <h3 class="text-base font-bold" style="color: var(--color-text);">مصرف کاربران</h3>
                                   <button type="button" onclick="switchTab('users')" class="m4-btn-act">مشاهده کارت‌ها</button>
                               </div>
                               <div id="m4-ov-users-bar"></div>
                           </div>
                           <div class="m4-panel-box m4-col-5">
-                              <h3 class="text-base font-bold" style="color: var(--color-text);">توزیع وضعیت حساب‌ها</h3>
-                              <p class="text-xs mt-0.5 mb-4" style="color: var(--color-text-muted);">نمای واقعی کاربران فعال، متوقف، خودکار و منقضی</p>
+                              <h3 class="text-base font-bold mb-4" style="color: var(--color-text);">وضعیت حساب‌ها</h3>
                               <div id="m4-ov-status-bars"></div>
                           </div>
                       </div>
@@ -2619,10 +2614,7 @@ proxyip.cmliussss.net" class="w-full px-3.5 py-2.5 font-mono text-sm resize-none
                       <!-- Top Aggregate User Consumption Chart Card -->
                       <div class="m4-panel-box">
                           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-                              <div>
-                                  <h2 class="text-base font-bold" style="color: var(--color-text);">نمای کلی مصرف کاربران</h2>
-                                  <p class="text-xs mt-0.5" style="color: var(--color-text-muted);">هر کاربر داخل کارت اختصاصی با نمودار خطی مصرف و حلقه درصد نمایش داده می‌شود.</p>
-                              </div>
+                              <h2 class="text-base font-bold" style="color: var(--color-text);">مصرف کاربران</h2>
                               <button onclick="openAddUserPage()" class="btn-keycap-primary px-4 py-2 text-xs font-semibold whitespace-nowrap shrink-0 self-start" data-i18n="btn_add_user">+ افزودن کاربر جدید</button>
                           </div>
                           <div id="m4-users-bar-chart"></div>

@@ -623,9 +623,9 @@ export default function App() {
                     sub: isFa ? 'میانگین پینگ ۶۸ میلی‌ثانیه' : 'Avg TLS latency 68ms',
                   },
                   {
-                    label: isFa ? 'تم‌های همگام' : 'Synced Themes',
+                    label: isFa ? 'تم‌ها' : 'Themes',
                     value: `${THEMES.length}`,
-                    sub: isFa ? 'شامل ۲ تم شیشه‌ای و همگام با ساب' : 'Includes 2 glass themes synced to Sub',
+                    sub: isFa ? '۲ تم شیشه‌ای' : '2 glass themes',
                   },
                 ].map((kpi, idx) => (
                   <div key={idx} className="panel-card rounded-2xl p-5">
@@ -646,30 +646,18 @@ export default function App() {
               <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
                 <div className="panel-card rounded-2xl p-5 sm:p-6 xl:col-span-8">
                   <div className="mb-3 flex items-center justify-between gap-2">
-                    <div>
-                      <h2 className="flex items-center gap-2 text-lg font-bold" style={{ color: 'var(--text)' }}>
-                        <Activity className="h-4 w-4" style={{ color: 'var(--primary)' }} />
-                        {isFa ? 'وضعیت زنده و میزان استفاده از پنل' : 'Live Panel Status & Throughput'}
-                      </h2>
-                      <p className="mt-0.5 text-xs" style={{ color: 'var(--text-muted)' }}>
-                        {isFa
-                          ? 'نمودار ترکیبی ترافیک VLESS، Trojan، تونل ECH و تعداد اتصالات فعال'
-                          : 'Combined VLESS, Trojan, ECH tunnel throughput and active connections'}
-                      </p>
-                    </div>
+                    <h2 className="flex items-center gap-2 text-lg font-bold" style={{ color: 'var(--text)' }}>
+                      <Activity className="h-4 w-4" style={{ color: 'var(--primary)' }} />
+                      {isFa ? 'وضعیت و مصرف پنل' : 'Panel Traffic & Status'}
+                    </h2>
                   </div>
                   <PanelThroughputChart data={PANEL_TRAFFIC_SERIES} theme={theme} isFa={isFa} />
                 </div>
 
                 <div className="panel-card flex flex-col justify-between rounded-2xl p-5 sm:p-6 xl:col-span-4">
-                  <div>
-                    <h2 className="text-base font-bold" style={{ color: 'var(--text)' }}>
-                      {isFa ? 'توزیع پروتکل‌ها' : 'Protocol Split'}
-                    </h2>
-                    <p className="mt-0.5 text-xs" style={{ color: 'var(--text-muted)' }}>
-                      {isFa ? 'سهم هر پروتکل از ترافیک کل' : 'Share of total edge traffic'}
-                    </p>
-                  </div>
+                  <h2 className="text-base font-bold" style={{ color: 'var(--text)' }}>
+                    {isFa ? 'توزیع پروتکل‌ها' : 'Protocol Split'}
+                  </h2>
                   <ProtocolDonutChart
                     data={protocolDonutData}
                     theme={theme}
@@ -701,14 +689,9 @@ export default function App() {
               <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
                 <div className="panel-card rounded-2xl p-5 xl:col-span-7">
                   <div className="mb-3 flex items-center justify-between">
-                    <div>
-                      <h3 className="text-base font-bold" style={{ color: 'var(--text)' }}>
-                        {isFa ? 'مقایسه مصرف و سهمیه باقی‌مانده کاربران' : 'User Quota Utilization'}
-                      </h3>
-                      <p className="mt-0.5 text-xs" style={{ color: 'var(--text-muted)' }}>
-                        {isFa ? 'مقایسه زنده تمام کاربران فعال در پنل' : 'Live used vs remaining across panel accounts'}
-                      </p>
-                    </div>
+                    <h3 className="text-base font-bold" style={{ color: 'var(--text)' }}>
+                      {isFa ? 'مصرف کاربران' : 'User Quota Utilization'}
+                    </h3>
                     <button
                       onClick={() => setActiveTab('users')}
                       className="panel-btn-secondary rounded-xl px-3 py-1.5 text-xs font-medium cursor-pointer"
@@ -778,16 +761,9 @@ export default function App() {
               {/* Top Aggregate User Consumption Chart */}
               <div className="panel-card rounded-2xl p-5">
                 <div className="mb-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <h2 className="text-base font-bold" style={{ color: 'var(--text)' }}>
-                      {isFa ? 'نمای کلی مصرف کاربران' : 'Users Aggregate Consumption'}
-                    </h2>
-                    <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
-                      {isFa
-                        ? 'هر کاربر در کارت اختصاصی همراه با نمودار خطی مصرف و حلقه درصد نمایش داده می‌شود.'
-                        : 'Each user appears in a compact card with embedded sparkline chart and circular gauge.'}
-                    </p>
-                  </div>
+                  <h2 className="text-base font-bold" style={{ color: 'var(--text)' }}>
+                    {isFa ? 'مصرف کاربران' : 'Users Consumption'}
+                  </h2>
                   <button
                     onClick={() => setCreateOpen(true)}
                     className="panel-btn-primary flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold self-start cursor-pointer"

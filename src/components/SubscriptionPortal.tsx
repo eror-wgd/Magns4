@@ -223,9 +223,6 @@ export function SubscriptionPortal({
             <p className="mt-1 font-mono text-2xl font-bold tabular-nums" style={{ color: 'var(--text)' }}>
               {remainingGb.toFixed(1)} <span className="text-sm font-normal" style={{ color: 'var(--text-muted)' }}>GB</span>
             </p>
-            <p className="mt-1 text-xs" style={{ color: 'var(--text-muted)' }}>
-              {isFa ? 'در دسترس روی تمام نودها' : 'Available on all nodes'}
-            </p>
           </div>
           <CircularGauge
             percent={remainPct}
@@ -244,9 +241,6 @@ export function SubscriptionPortal({
             </p>
             <p className="mt-1 font-mono text-2xl font-bold tabular-nums" style={{ color: 'var(--text)' }}>
               {user.dailyUsedGb.toFixed(1)} <span className="text-sm font-normal" style={{ color: 'var(--text-muted)' }}>/ {user.dailyLimitGb} GB</span>
-            </p>
-            <p className="mt-1 text-xs" style={{ color: 'var(--text-muted)' }}>
-              {isFa ? 'ریست خودکار ساعت ۰۰:۰۰' : 'Resets daily at 00:00'}
             </p>
           </div>
           <CircularGauge
@@ -292,16 +286,9 @@ export function SubscriptionPortal({
       {/* LARGE Advanced Config Consumption Chart */}
       <div className="panel-card rounded-2xl p-5 sm:p-6">
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h3 className="text-lg font-bold" style={{ color: 'var(--text)' }}>
-              {isFa ? 'نمودار جامع مصرف از کانفیگ‌ها' : 'Comprehensive Config Consumption Chart'}
-            </h3>
-            <p className="mt-0.5 text-xs" style={{ color: 'var(--text-muted)' }}>
-              {isFa
-                ? 'تفکیک لحظه‌ای مصرف کاربر بین پروتکل‌های VLESS WebSocket، ECH، Trojan TLS و Fragment'
-                : 'Breakdown across VLESS WS, ECH, Trojan TLS, and Fragment configurations'}
-            </p>
-          </div>
+          <h3 className="text-lg font-bold" style={{ color: 'var(--text)' }}>
+            {isFa ? 'نمودار مصرف از کانفیگ‌ها' : 'Config Consumption'}
+          </h3>
           <div className="panel-inset inline-flex items-center gap-1 rounded-xl p-1 self-start">
             <button
               onClick={() => setRange('24h')}
