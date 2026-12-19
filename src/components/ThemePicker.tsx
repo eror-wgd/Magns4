@@ -50,8 +50,8 @@ export function ThemePickerModal({
       title={isFa ? 'انتخاب تم پنل و ساب (۲۲ تم یکپارچه)' : 'Panel & Subscription Themes (22 Synced)'}
       subtitle={
         isFa
-          ? 'با تغییر تم در این بخش، ظاهر داشبورد مدیریت، صفحه اشتراک کاربر (ساب) و پیش‌نمایش ربات هم‌زمان تغییر می‌کند.'
-          : 'Switching themes here immediately syncs Admin Panel, Subscription portal, and Bot WebApp.'
+          ? 'با تغییر تم در این بخش، فقط پالت رنگی بین پنل و ساب همگام می‌شود؛ حالت تاریک یا روشن هر کدام کاملاً مستقل است.'
+          : 'Only the color theme syncs between Panel and Subscription portal; Light/Dark mode stays independent on each.'
       }
     >
       <div className="space-y-6">

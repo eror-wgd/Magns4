@@ -3,14 +3,16 @@ import {
   Check,
   Copy,
   Download,
+  Moon,
   Palette,
   QrCode,
   ShieldCheck,
   Smartphone,
+  Sun,
 } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { PanelUser } from '../data/mockData';
-import { ThemeDefinition } from '../data/themes';
+import { ColorMode, ThemeDefinition } from '../data/themes';
 import { CircularGauge, SubscriptionBigChart } from './Charts';
 
 interface SubscriptionPortalProps {
@@ -18,6 +20,8 @@ interface SubscriptionPortalProps {
   selectedUserId: string;
   onSelectUserId: (id: string) => void;
   theme: ThemeDefinition;
+  subMode: ColorMode;
+  onToggleSubMode: () => void;
   isFa: boolean;
   onOpenThemePicker: () => void;
   onShowQr: (label: string, value: string) => void;
@@ -30,6 +34,8 @@ export function SubscriptionPortal({
   selectedUserId,
   onSelectUserId,
   theme,
+  subMode,
+  onToggleSubMode,
   isFa,
   onOpenThemePicker,
   onShowQr,
@@ -143,6 +149,27 @@ export function SubscriptionPortal({
             >
               <Palette className="h-3.5 w-3.5" style={{ color: 'var(--primary)' }} />
               {isFa ? 'تغییر تم (همگام)' : 'Sync Theme'}
+            </button>
+
+            <button
+              onClick={onToggleSubMode}
+              className="panel-btn-secondary flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium whitespace-nowrap cursor-pointer"
+              title={isFa ? 'حالت تاریک/روشن مستقل ساب' : 'Independent Sub light/dark mode'}
+            >
+              {subMode === 'dark' ? (
+                <Sun className="h-3.5 w-3.5" style={{ color: 'var(--primary)' }} />
+              ) : (
+                <Moon className="h-3.5 w-3.5" style={{ color: 'var(--primary)' }} />
+              )}
+              <span>
+                {subMode === 'dark'
+                  ? isFa
+                    ? 'ساب: تاریک (مستقل)'
+                    : 'Sub: Dark (indep.)'
+                  : isFa
+                    ? 'ساب: روشن (مستقل)'
+                    : 'Sub: Light (indep.)'}
+              </span>
             </button>
 
             <button

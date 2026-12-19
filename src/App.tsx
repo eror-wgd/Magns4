@@ -7,6 +7,7 @@ import {
   Languages,
   LayoutDashboard,
   Menu,
+  Moon,
   Network,
   Palette,
   Plus,
@@ -15,6 +16,7 @@ import {
   Settings,
   ShieldCheck,
   Sparkles,
+  Sun,
   UserPlus,
   Users,
   X,
@@ -33,9 +35,15 @@ import {
   SYSTEM_RADAR_DATA,
 } from './data/mockData';
 import {
-  applyThemeToDocument,
+  applyThemeAndModeToDocument,
+  ColorMode,
+  getEffectiveTheme,
   getThemeById,
+  PANEL_MODE_STORAGE_KEY,
+  readInitialMode,
   readInitialTheme,
+  saveMode,
+  SUB_MODE_STORAGE_KEY,
   THEMES,
 } from './data/themes';
 import {
@@ -76,6 +84,12 @@ function makeUuid() {
 
 export default function App() {
   const [themeId, setThemeId] = useState<string>(() => readInitialTheme());
+  const [panelMode, setPanelMode] = useState<ColorMode>(() =>
+    readInitialMode(PANEL_MODE_STORAGE_KEY, 'dark')
+  );
+  const [subMode, setSubMode] = useState<ColorMode>(() =>
+    readInitialMode(SUB_MODE_STORAGE_KEY, 'light')
+  );
   const [lang, setLang] = useState<'fa' | 'en'>(() => {
     try {
       const saved = localStorage.getItem(LANG_STORAGE_KEY);
@@ -123,7 +137,8 @@ export default function App() {
   const [toast, setToast] = useState<string | null>(null);
 
   const isFa = lang === 'fa';
-  const theme = getThemeById(themeId);
+  const activeMode: ColorMode = activeTab === 'subscription' ? subMode : panelMode;
+  const theme = useMemo(() => getEffectiveTheme(themeId, activeMode), [themeId, activeMode]);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -131,8 +146,30 @@ export default function App() {
   };
 
   useEffect(() => {
-    applyThemeToDocument(themeId);
-  }, [themeId]);
+    applyThemeAndModeToDocument(themeId, activeMode);
+  }, [themeId, activeMode]);
+
+  const handleTogglePanelMode = () => {
+    const next: ColorMode = panelMode === 'dark' ? 'light' : 'dark';
+    setPanelMode(next);
+    saveMode(PANEL_MODE_STORAGE_KEY, next);
+    showToast(
+      isFa
+        ? `حالت پنل: ${next === 'dark' ? 'تاریک' : 'روشن'} (حالت ساب بدون تغییر ماند)`
+        : `Panel mode: ${next} (Sub mode unchanged)`
+    );
+  };
+
+  const handleToggleSubMode = () => {
+    const next: ColorMode = subMode === 'dark' ? 'light' : 'dark';
+    setSubMode(next);
+    saveMode(SUB_MODE_STORAGE_KEY, next);
+    showToast(
+      isFa
+        ? `حالت ساب: ${next === 'dark' ? 'تاریک' : 'روشن'} (حالت پنل بدون تغییر ماند)`
+        : `Sub mode: ${next} (Panel mode unchanged)`
+    );
+  };
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -522,6 +559,28 @@ export default function App() {
             </button>
 
             <button
+              onClick={handleTogglePanelMode}
+              className="panel-btn-secondary flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer"
+              title={isFa ? 'حالت تاریک/روشن مستقل پنل' : 'Independent Panel light/dark mode'}
+              aria-label="Toggle Panel Mode"
+            >
+              {panelMode === 'dark' ? (
+                <Sun className="h-3.5 w-3.5" style={{ color: 'var(--primary)' }} />
+              ) : (
+                <Moon className="h-3.5 w-3.5" style={{ color: 'var(--primary)' }} />
+              )}
+              <span className="hidden md:inline">
+                {panelMode === 'dark'
+                  ? isFa
+                    ? 'پنل: تاریک'
+                    : 'Panel: Dark'
+                  : isFa
+                    ? 'پنل: روشن'
+                    : 'Panel: Light'}
+              </span>
+            </button>
+
+            <button
               onClick={() => setLang((l) => (l === 'fa' ? 'en' : 'fa'))}
               className="panel-btn-secondary flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer"
               aria-label="Toggle language"
@@ -812,13 +871,15 @@ export default function App() {
             </div>
           )}
 
-          {/* SUBSCRIPTION PORTAL (Synced Theme!) */}
+          {/* SUBSCRIPTION PORTAL (Synced Theme, Independent Light/Dark Mode!) */}
           {activeTab === 'subscription' && (
             <SubscriptionPortal
               users={users}
               selectedUserId={selectedSubUserId}
               onSelectUserId={setSelectedSubUserId}
               theme={theme}
+              subMode={subMode}
+              onToggleSubMode={handleToggleSubMode}
               isFa={isFa}
               onOpenThemePicker={() => setThemePickerOpen(true)}
               onShowQr={(title, value) => setQrDialog({ title, value })}
@@ -1026,16 +1087,16 @@ export default function App() {
                 <div className="panel-card flex flex-col justify-between gap-4 rounded-2xl p-5 xl:col-span-4">
                   <div className="space-y-3">
                     <h3 className="text-base font-bold" style={{ color: 'var(--text)' }}>
-                      {isFa ? 'تنظیمات همگام‌سازی تم' : 'Theme Sync Preferences'}
+                      {isFa ? 'تنظیمات تم و حالت نمایش مستقل' : 'Theme Sync & Independent Modes'}
                     </h3>
                     <p className="text-xs leading-6" style={{ color: 'var(--text-muted)' }}>
                       {isFa
-                        ? 'با فعال بودن این گزینه، هر تغییری در تم پنل فوراً روی لینک ساب کاربران و ربات تلگرام هم اعمال می‌شود.'
-                        : 'When enabled, every theme switch inside the panel immediately propagates to Subscription portals and Bot WebApp links.'}
+                        ? 'فقط تم رنگی بین پنل و ساب همگام است؛ حالت تاریک یا روشن پنل و صفحه ساب کاملاً مستقل ذخیره و اجرا می‌شوند.'
+                        : 'Only the color theme syncs between Panel and Sub. Light/Dark mode stays strictly independent per surface.'}
                     </p>
                     <label className="panel-inset flex items-center justify-between gap-3 rounded-xl p-3 cursor-pointer">
                       <span className="text-xs font-semibold" style={{ color: 'var(--text)' }}>
-                        {isFa ? 'همگام‌سازی زنده پنل با ساب' : 'Sync Panel theme with Sub'}
+                        {isFa ? 'همگام‌سازی تم (بدون حالت تاریک/روشن)' : 'Sync theme only (not mode)'}
                       </span>
                       <input
                         type="checkbox"
@@ -1044,12 +1105,30 @@ export default function App() {
                         className="h-4 w-4 accent-[var(--primary)]"
                       />
                     </label>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        onClick={handleTogglePanelMode}
+                        className="panel-btn-secondary rounded-xl py-2 text-xs font-medium cursor-pointer"
+                      >
+                        {isFa
+                          ? `پنل: ${panelMode === 'dark' ? 'تاریک' : 'روشن'}`
+                          : `Panel: ${panelMode}`}
+                      </button>
+                      <button
+                        onClick={handleToggleSubMode}
+                        className="panel-btn-secondary rounded-xl py-2 text-xs font-medium cursor-pointer"
+                      >
+                        {isFa
+                          ? `ساب: ${subMode === 'dark' ? 'تاریک' : 'روشن'}`
+                          : `Sub: ${subMode}`}
+                      </button>
+                    </div>
                   </div>
                   <button
                     onClick={() => setActiveTab('subscription')}
                     className="panel-btn-primary w-full rounded-xl py-2.5 text-xs font-semibold cursor-pointer"
                   >
-                    {isFa ? 'مشاهده تم فعلی در صفحه ساب' : 'Inspect Synced Theme in Sub'}
+                    {isFa ? 'مشاهده تم همگام در صفحه ساب' : 'Inspect Synced Theme in Sub'}
                   </button>
                 </div>
               </div>
