@@ -1,0 +1,6 @@
+{
+  "name": "Mgnos v4.0.0 — Cloudflare V2Ray Panel",
+  "description": "نسخه ۴.۰.۰ پنل مدیریت کانفیگ VLESS و Trojan بر بستر کلودفلر با نمودارهای پیشرفته، کارت مصرف کاربران، ۲۲ تم شامل تم شیشه‌ای همگام‌سازی‌شده با ساب و ربات تلگرام بازطراحی‌شده.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
