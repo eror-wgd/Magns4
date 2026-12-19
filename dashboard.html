@@ -1669,19 +1669,7 @@ html[data-theme="glass-light"] .card {
       }).join('');
     }
 
-    // 5. Featured Compact User Cards Preview inside Overview (top 3 real users)
-    const featCont = document.getElementById('m4-ov-featured-users');
-    const featCnt = document.getElementById('m4-ov-all-users-count');
-    if (featCnt) featCnt.textContent = isFa ? ('همه کاربران (' + list.length + ')') : ('All users (' + list.length + ')');
-    if (featCont) {
-      if (!list.length) {
-        featCont.innerHTML = '<div class="m4-panel-box" style="grid-column:1/-1;text-align:center;font-size:12px;color:var(--color-text-muted);padding:26px;">' + (isFa ? 'هنوز کاربری ثبت نشده است.' : 'No users created yet.') + '</div>';
-      } else {
-        featCont.innerHTML = list.slice(0, 3).map(it => buildUserCardHtml(it, rGb, c1, border, isFa)).join('');
-      }
-    }
-
-    // 6. Top Users Aggregate Bar Card in #view-users
+    // 5. Top Users Aggregate Bar Card in #view-users
     const usersBar = document.getElementById('m4-users-bar-chart');
     if (usersBar) usersBar.innerHTML = svgStackedUserBars(stackedItems, c1, c2, border, isFa);
   };
@@ -2116,15 +2104,6 @@ html[data-theme="glass-light"] .card {
                               <svg class="w-4 h-4 shrink-0 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
                               <span data-i18n="ov_refresh">بروزرسانی آمار</span>
                           </button>
-                      </div>
-
-                      <!-- Compact User Cards Preview (top 3 real users) -->
-                      <div>
-                          <div class="flex items-center justify-between mb-3">
-                              <h3 class="text-base font-bold" style="color: var(--color-text);">کارت‌های مصرف کاربران</h3>
-                              <button type="button" onclick="switchTab('users')" id="m4-ov-all-users-count" class="text-xs font-semibold hover:underline" style="color: var(--color-primary);">همه کاربران</button>
-                          </div>
-                          <div id="m4-ov-featured-users" class="m4-users-grid"></div>
                       </div>
 
                       <!-- Recent Activity Ledger -->

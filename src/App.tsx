@@ -710,45 +710,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Featured Compact User Cards Preview */}
-              <div>
-                <div className="mb-3 flex items-center justify-between">
-                  <h3 className="text-base font-bold" style={{ color: 'var(--text)' }}>
-                    {isFa ? 'کارت‌های مصرف کاربران' : 'Compact User Cards'}
-                  </h3>
-                  <button
-                    onClick={() => setActiveTab('users')}
-                    className="text-xs font-semibold cursor-pointer hover:underline"
-                    style={{ color: 'var(--primary)' }}
-                  >
-                    {isFa ? `همه کاربران (${users.length})` : `All users (${users.length})`}
-                  </button>
-                </div>
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                  {users.slice(0, 3).map((u) => (
-                    <UserCard
-                      key={u.id}
-                      user={u}
-                      theme={theme}
-                      isFa={isFa}
-                      onOpenSub={(usr) => {
-                        setSelectedSubUserId(usr.id);
-                        setActiveTab('subscription');
-                      }}
-                      onShowQr={(usr) =>
-                        setQrDialog({
-                          title: isFa ? `کد QR اشتراک ${usr.name}` : `${usr.name} Subscription QR`,
-                          value: `https://edge.mgnos.workers.dev/sub/${usr.uuid.slice(-8)}?theme=${theme.id}`,
-                        })
-                      }
-                      onEdit={openEditModal}
-                      onTogglePause={handleTogglePause}
-                      onReset={(usr) => setConfirmDialog({ type: 'reset', user: usr })}
-                      onDelete={(usr) => setConfirmDialog({ type: 'delete', user: usr })}
-                    />
-                  ))}
-                </div>
-              </div>
             </div>
           )}
 
