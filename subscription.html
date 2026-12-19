@@ -254,7 +254,6 @@
     }
   </style>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <style id="magns4-sub-themes">
 html[data-theme="ember"] {
   --color-primary: #ea580c;
@@ -958,262 +957,220 @@ html[data-theme="glass-light"] .card {
     background: color-mix(in srgb, var(--bg-canvas) 48%, transparent);
   }
 </style>
+<style id="magns4-safety-css">svg{max-width:100%;}canvas{max-width:100%;}</style>
 <script>
 (function(){
   const THEME_KEY = 'magnus-v4-theme';
   const MODE_KEY = 'magnus-sub-mode'; // STRICTLY INDEPENDENT from panel!
   const urlTheme = new URLSearchParams(window.location.search).get('theme');
-  const initialTheme = urlTheme || window.__MAGNS4_THEME__ || localStorage.getItem(THEME_KEY) || 'aurora';
-  const initialMode = localStorage.getItem(MODE_KEY) || 'light';
+  const savedTheme = (function(){ try { return localStorage.getItem(THEME_KEY); } catch(_) { return null; } })();
+  const initialTheme = (urlTheme && urlTheme !== 'system') ? urlTheme : ((savedTheme && savedTheme !== 'system') ? savedTheme : (window.__MAGNS4_THEME__ || 'aurora'));
+  const initialMode = (function(){ try { return localStorage.getItem(MODE_KEY); } catch(_) { return null; } })() || 'light';
   document.documentElement.setAttribute('data-theme', initialTheme);
   document.documentElement.classList.toggle('dark', initialMode === 'dark');
 
   let activeTab = 'configs';
 
-  function num(val) {
-    const n = parseFloat(String(val || '').replace(/[^0-9.]/g, ''));
+  function num(v) {
+    const n = parseFloat(String(v || '').replace(/[^0-9.]/g, ''));
     return Number.isFinite(n) ? n : 0;
   }
-
-  function cssVar(name, fb) {
-    return (getComputedStyle(document.documentElement).getPropertyValue(name) || '').trim() || fb;
+  function cssVar(n, fb) {
+    return (getComputedStyle(document.documentElement).getPropertyValue(n) || '').trim() || fb;
   }
-
-  function getRealSubStats() {
+  function getRealStats() {
     const used = num(document.getElementById('total-used-val')?.textContent);
-    const limitRaw = document.getElementById('total-limit-val')?.textContent || '0';
-    const limit = num(limitRaw);
-    const isUnlimited = limit === 0 || limit >= 9999;
-    const remain = isUnlimited ? null : Math.max(0, limit - used);
+    const limit = num(document.getElementById('total-limit-val')?.textContent);
+    const isUnlim = limit === 0 || limit >= 9999;
+    const remain = isUnlim ? null : Math.max(0, limit - used);
     const dailyUsed = num(document.getElementById('daily-used-val')?.textContent);
-    const dailyLimitRaw = document.getElementById('daily-limit-val')?.textContent || '0';
-    const dailyLimit = num(dailyLimitRaw);
-    const userId = (document.querySelector('[title][class*="max-w-"]')?.getAttribute('title') || 'anon').slice(0, 16);
+    const dailyLimit = num(document.getElementById('daily-limit-val')?.textContent);
+    const uid = (document.querySelector('[title][class*="max-w-"]')?.getAttribute('title') || 'anon').slice(0, 16);
     const expEl = Array.from(document.querySelectorAll('span')).find(s => /^\d{4}-\d{2}-\d{2}$/.test((s.textContent || '').trim()));
-    const expStr = expEl ? expEl.textContent.trim() : '';
     let daysLeft = null;
-    if (expStr && !expStr.startsWith('2099')) {
-      const diff = Math.ceil((new Date(expStr).getTime() - Date.now()) / 86400000);
-      daysLeft = Math.max(0, diff);
+    if (expEl && !expEl.textContent.trim().startsWith('2099')) {
+      daysLeft = Math.max(0, Math.ceil((new Date(expEl.textContent.trim()).getTime() - Date.now()) / 86400000));
     }
-    return { used, limit, isUnlimited, remain, dailyUsed, dailyLimit, userId, daysLeft };
+    return { used, limit, isUnlim, remain, dailyUsed, dailyLimit, uid, daysLeft };
   }
-
-  function recordSubSnapshot(stats) {
-    const key = 'magns4-sub-hist-' + stats.userId;
+  function recordHist(st) {
+    const key = 'magns4-sub-hist-' + st.uid;
     let hist = [];
     try { hist = JSON.parse(localStorage.getItem(key) || '[]'); } catch(_) { hist = []; }
     if (!Array.isArray(hist)) hist = [];
     const now = Date.now();
     const label = new Date(now).toLocaleDateString([], { month: 'short', day: 'numeric' });
     const last = hist[hist.length - 1];
-    if (!last || Math.abs(last.v - stats.used) > 0.01 || (now - last.t) > 1800000) {
-      hist.push({ t: now, label, v: Number(stats.used.toFixed(2)), d: Number(stats.dailyUsed.toFixed(2)) });
+    if (!last || Math.abs(last.v - st.used) > 0.01 || (now - last.t) > 1800000) {
+      hist.push({ t: now, label, v: Number(st.used.toFixed(2)), d: Number(st.dailyUsed.toFixed(2)) });
       if (hist.length > 20) hist = hist.slice(-20);
       try { localStorage.setItem(key, JSON.stringify(hist)); } catch(_) {}
     }
     return hist;
   }
-
-  function analyzeRealConfigs() {
+  function parseRealConfigs() {
     const list = Array.isArray(window.__loadedConfigs) ? window.__loadedConfigs : [];
     const counts = {};
-    list.forEach(cfg => {
-      const proto = (cfg.protocol || 'Other').toUpperCase();
-      const uri = String(cfg.uri || '').toLowerCase();
-      let bucket = proto;
-      if (uri.includes('ech=')) bucket = proto + ' · ECH';
-      else if (uri.includes('type=grpc') || uri.includes('grpc')) bucket = proto + ' · gRPC';
-      else if (uri.includes('type=ws') || uri.includes('ws')) bucket = proto + ' · WS';
-      else if (uri.includes('fragment')) bucket = proto + ' · Fragment';
-      counts[bucket] = (counts[bucket] || 0) + 1;
+    list.forEach(c => {
+      const p = String(c.protocol || 'Other').toUpperCase();
+      const u = String(c.uri || '').toLowerCase();
+      let k = p;
+      if (u.includes('ech=')) k = p + ' · ECH';
+      else if (u.includes('type=grpc') || u.includes('grpc')) k = p + ' · gRPC';
+      else if (u.includes('type=ws') || u.includes('ws')) k = p + ' · WS';
+      else if (u.includes('fragment')) k = p + ' · Fragment';
+      counts[k] = (counts[k] || 0) + 1;
     });
     return { total: list.length, counts };
   }
 
-  function renderSmartAnalytics() {
-    if (!window.Chart) return;
+  function renderSmartSvg() {
     const isFa = (typeof currentLang !== 'undefined' ? currentLang : 'fa') === 'fa';
-    const stats = getRealSubStats();
-    const hist = recordSubSnapshot(stats);
-    const cfgs = analyzeRealConfigs();
-
+    const st = getRealStats();
+    const hist = recordHist(st);
+    const cfgs = parseRealConfigs();
     const c1 = cssVar('--accent', '#22d3ee');
     const c2 = cssVar('--accent-alt', '#8b5cf6');
+    const border = cssVar('--border-hairline', 'rgba(148,163,184,0.2)');
     const muted = cssVar('--text-secondary', '#94a3b8');
-    const border = cssVar('--border-hairline', 'rgba(148,163,184,0.16)');
 
-    let section = document.getElementById('m4-smart-sub-section');
-    if (!section) {
+    let sec = document.getElementById('m4-smart-sub-section');
+    if (!sec) {
       const anchor = document.getElementById('endpoint-vault') || document.querySelector('main');
       if (!anchor) return;
-      section = document.createElement('section');
-      section.id = 'm4-smart-sub-section';
-      section.className = 'magnus-panel p-5 sm:p-6 space-y-4';
-      section.innerHTML =
+      sec = document.createElement('section');
+      sec.id = 'm4-smart-sub-section';
+      sec.className = 'magnus-panel p-5 sm:p-6 space-y-4';
+      sec.innerHTML =
         '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">' +
-          '<div><h2 id="m4-sub-heading" style="font-size:1rem;font-weight:700;color:var(--text-primary);"></h2>' +
-          '<p id="m4-sub-caption" style="font-size:0.75rem;color:var(--text-secondary);margin-top:2px;"></p></div>' +
+          '<div><h2 id="m4-sh" style="font-size:1rem;font-weight:700;color:var(--text-primary);"></h2>' +
+          '<p id="m4-sc" style="font-size:0.75rem;color:var(--text-secondary);margin-top:2px;"></p></div>' +
           '<div style="display:flex;gap:4px;padding:4px;border-radius:0.8rem;border:1px solid var(--border-hairline);background:color-mix(in srgb,var(--bg-canvas) 55%,transparent);">' +
-            '<button type="button" class="m4-sub-tab active" data-m4tab="configs"></button>' +
-            '<button type="button" class="m4-sub-tab" data-m4tab="quota"></button>' +
-            '<button type="button" class="m4-sub-tab" data-m4tab="forecast"></button>' +
+            '<button type="button" class="m4-sub-tab active" data-t="configs"></button>' +
+            '<button type="button" class="m4-sub-tab" data-t="quota"></button>' +
+            '<button type="button" class="m4-sub-tab" data-t="forecast"></button>' +
           '</div>' +
         '</div>' +
-        '<div id="m4-sub-kpis" class="m4-smart-kpis"></div>' +
-        '<div style="height:280px;position:relative;"><canvas id="m4-smart-sub-canvas"></canvas></div>';
-      anchor.before(section);
-
-      section.querySelectorAll('.m4-sub-tab').forEach(btn => {
+        '<div id="m4-skpis" class="m4-smart-kpis"></div>' +
+        '<div id="m4-sbody"></div>';
+      anchor.before(sec);
+      sec.querySelectorAll('.m4-sub-tab').forEach(btn => {
         btn.addEventListener('click', () => {
-          activeTab = btn.getAttribute('data-m4tab');
-          section.querySelectorAll('.m4-sub-tab').forEach(b => b.classList.toggle('active', b === btn));
-          renderSmartAnalytics();
+          activeTab = btn.getAttribute('data-t');
+          sec.querySelectorAll('.m4-sub-tab').forEach(b => b.classList.toggle('active', b === btn));
+          renderSmartSvg();
         });
       });
     }
 
-    document.getElementById('m4-sub-heading').textContent = isFa ? 'تحلیل هوشمند مصرف و کانفیگ‌ها' : 'Smart Usage & Config Analytics';
-    document.getElementById('m4-sub-caption').textContent = isFa
-      ? 'محاسبه‌شده مستقیم از سهمیه واقعی و کانفیگ‌های بارگذاری‌شده شما'
-      : 'Computed live from your real quota and parsed configurations';
+    document.getElementById('m4-sh').textContent = isFa ? 'تحلیل هوشمند مصرف و کانفیگ‌ها' : 'Smart Usage & Config Analytics';
+    document.getElementById('m4-sc').textContent = isFa ? 'مستقیم از داده‌های واقعی سهمیه و کانفیگ‌های بارگذاری‌شده' : 'Live from your real quota and parsed configs';
+    sec.querySelector('[data-t="configs"]').textContent = isFa ? 'تفکیک کانفیگ‌ها' : 'Configs';
+    sec.querySelector('[data-t="quota"]').textContent = isFa ? 'مصرف و باقی‌مانده' : 'Quota';
+    sec.querySelector('[data-t="forecast"]').textContent = isFa ? 'روند و پیش‌بینی' : 'Forecast';
 
-    const btnCfg = section.querySelector('[data-m4tab="configs"]');
-    const btnQta = section.querySelector('[data-m4tab="quota"]');
-    const btnFrc = section.querySelector('[data-m4tab="forecast"]');
-    if (btnCfg) btnCfg.textContent = isFa ? 'تفکیک کانفیگ‌ها' : 'Configs';
-    if (btnQta) btnQta.textContent = isFa ? 'مصرف و باقی‌مانده' : 'Quota Split';
-    if (btnFrc) btnFrc.textContent = isFa ? 'روند و پیش‌بینی' : 'Forecast';
+    const estDays = (!st.isUnlim && st.dailyUsed > 0.05) ? Math.max(0, Math.round(st.remain / st.dailyUsed)) : null;
+    document.getElementById('m4-skpis').innerHTML =
+      '<div class="m4-smart-pill"><div style="font-size:11px;color:var(--text-secondary);">' + (isFa ? 'مصرف واقعی' : 'Used') + '</div><div style="font-family:JetBrains Mono,monospace;font-size:1.1rem;font-weight:700;margin-top:2px;">' + st.used.toFixed(2) + ' GB</div></div>' +
+      '<div class="m4-smart-pill"><div style="font-size:11px;color:var(--text-secondary);">' + (isFa ? 'باقی‌مانده' : 'Remaining') + '</div><div style="font-family:JetBrains Mono,monospace;font-size:1.1rem;font-weight:700;margin-top:2px;color:var(--accent);">' + (st.isUnlim ? '∞' : st.remain.toFixed(2) + ' GB') + '</div></div>' +
+      '<div class="m4-smart-pill"><div style="font-size:11px;color:var(--text-secondary);">' + (isFa ? 'کانفیگ فعال' : 'Live Configs') + '</div><div style="font-family:JetBrains Mono,monospace;font-size:1.1rem;font-weight:700;margin-top:2px;">' + cfgs.total + '</div></div>' +
+      '<div class="m4-smart-pill"><div style="font-size:11px;color:var(--text-secondary);">' + (isFa ? 'دوام تقریبی' : 'Est. Runway') + '</div><div style="font-family:JetBrains Mono,monospace;font-size:1.1rem;font-weight:700;margin-top:2px;">' + (estDays !== null ? estDays + (isFa ? ' روز' : 'd') : (st.daysLeft !== null ? st.daysLeft + (isFa ? ' روز' : 'd') : '∞')) + '</div></div>';
 
-    const estDays = (stats.remain !== null && stats.dailyUsed > 0.05)
-      ? Math.max(0, Math.round(stats.remain / stats.dailyUsed))
-      : null;
-
-    document.getElementById('m4-sub-kpis').innerHTML =
-      '<div class="m4-smart-pill"><div style="font-size:11px;color:var(--text-secondary);">' + (isFa ? 'مصرف‌شده واقعی' : 'Used') + '</div><div style="font-family:JetBrains Mono,monospace;font-size:1.15rem;font-weight:700;margin-top:2px;">' + stats.used.toFixed(2) + ' GB</div></div>' +
-      '<div class="m4-smart-pill"><div style="font-size:11px;color:var(--text-secondary);">' + (isFa ? 'حجم باقی‌مانده' : 'Remaining') + '</div><div style="font-family:JetBrains Mono,monospace;font-size:1.15rem;font-weight:700;margin-top:2px;color:var(--accent);">' + (stats.isUnlimited ? '∞' : stats.remain.toFixed(2) + ' GB') + '</div></div>' +
-      '<div class="m4-smart-pill"><div style="font-size:11px;color:var(--text-secondary);">' + (isFa ? 'تعداد کانفیگ فعال' : 'Live Configs') + '</div><div style="font-family:JetBrains Mono,monospace;font-size:1.15rem;font-weight:700;margin-top:2px;">' + cfgs.total + '</div></div>' +
-      '<div class="m4-smart-pill"><div style="font-size:11px;color:var(--text-secondary);">' + (isFa ? 'پیش‌بینی دوام حجم' : 'Est. Runway') + '</div><div style="font-family:JetBrains Mono,monospace;font-size:1.15rem;font-weight:700;margin-top:2px;">' + (estDays !== null ? estDays + (isFa ? ' روز' : 'd') : (stats.daysLeft !== null ? stats.daysLeft + (isFa ? ' روز' : 'd') : '∞')) + '</div></div>';
-
-    const canvas = document.getElementById('m4-smart-sub-canvas');
-    if (window.__m4SmartSubChart) window.__m4SmartSubChart.destroy();
-
+    const body = document.getElementById('m4-sbody');
     if (activeTab === 'configs') {
       const entries = Object.entries(cfgs.counts).sort((a, b) => b[1] - a[1]);
-      const labels = entries.length ? entries.map(e => e[0]) : [isFa ? 'در حال دریافت کانفیگ‌ها...' : 'Loading configs...'];
-      const vals = entries.length ? entries.map(e => e[1]) : [0];
-      const palette = [c1, c2, '#10b981', '#f59e0b', '#ec4899', '#3b82f6'];
-      window.__m4SmartSubChart = new Chart(canvas, {
-        type: 'bar',
-        data: {
-          labels,
-          datasets: [{
-            label: isFa ? 'تعداد کانفیگ واقعی' : 'Real Config Count',
-            data: vals,
-            backgroundColor: labels.map((_, i) => palette[i % palette.length]),
-            borderRadius: 8,
-            maxBarThickness: 46
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: {
-            x: { grid: { display: false }, ticks: { color: muted, font: { size: 11 } } },
-            y: { beginAtZero: true, grid: { color: border }, ticks: { precision: 0, color: muted, font: { size: 11 } } }
-          }
-        }
-      });
-    } else if (activeTab === 'quota') {
-      const labels = stats.isUnlimited
-        ? [isFa ? 'مصرف‌شده (GB)' : 'Used (GB)', isFa ? 'امروز (GB)' : 'Today (GB)']
-        : [isFa ? 'مصرف‌شده (GB)' : 'Used (GB)', isFa ? 'باقی‌مانده (GB)' : 'Remaining (GB)', isFa ? 'امروز (GB)' : 'Today (GB)'];
-      const vals = stats.isUnlimited
-        ? [Number(stats.used.toFixed(2)), Number(stats.dailyUsed.toFixed(2))]
-        : [Number(stats.used.toFixed(2)), Number(stats.remain.toFixed(2)), Number(stats.dailyUsed.toFixed(2))];
-      window.__m4SmartSubChart = new Chart(canvas, {
-        type: 'doughnut',
-        data: {
-          labels,
-          datasets: [{ data: vals, backgroundColor: [c1, '#10b981', c2], borderColor: 'transparent', hoverOffset: 8 }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          cutout: '64%',
-          plugins: { legend: { position: 'bottom', labels: { color: muted, boxWidth: 12, usePointStyle: true } } }
-        }
-      });
-    } else {
-      // Real recorded history + honest linear projection using actual dailyUsed
-      const baseLabels = hist.length >= 2 ? hist.map(p => p.label) : [isFa ? 'شروع' : 'Start', isFa ? 'اکنون' : 'Now'];
-      const baseVals = hist.length >= 2 ? hist.map(p => p.v) : [0, Number(stats.used.toFixed(2))];
-      const projLabels = [...baseLabels];
-      const projActual = [...baseVals];
-      const projLine = baseVals.map(() => null);
-      projLine[projLine.length - 1] = baseVals[baseVals.length - 1];
-      const pace = stats.dailyUsed > 0.01 ? stats.dailyUsed : 0;
-      for (let d = 1; d <= 5; d++) {
-        projLabels.push(isFa ? ('+' + d + ' روز') : ('+' + d + 'd'));
-        projActual.push(null);
-        const nextVal = stats.used + pace * d;
-        projLine.push(Number((!stats.isUnlimited ? Math.min(stats.limit, nextVal) : nextVal).toFixed(2)));
+      if (!entries.length) {
+        body.innerHTML = '<div style="padding:28px;text-align:center;font-size:12px;color:var(--text-secondary);">' + (isFa ? 'در حال دریافت و دسته‌بندی کانفیگ‌های واقعی شما...' : 'Loading & parsing your live configs...') + '</div>';
+      } else {
+        const max = Math.max(1, ...entries.map(e => e[1]));
+        const pal = [c1, c2, '#10b981', '#f59e0b', '#ec4899', '#3b82f6'];
+        body.innerHTML = entries.map(([name, cnt], idx) => {
+          const w = Math.max(4, Math.round((cnt / max) * 100));
+          const col = pal[idx % pal.length];
+          return '<div style="margin-bottom:11px;">'
+            + '<div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px;">'
+            + '<span style="font-weight:700;color:var(--text-primary);">' + name + '</span>'
+            + '<span style="font-family:JetBrains Mono,monospace;color:var(--text-secondary);">' + cnt + (isFa ? ' نود' : ' nodes') + '</span></div>'
+            + '<div style="height:10px;border-radius:99px;background:' + border + ';overflow:hidden;">'
+            + '<div style="height:100%;width:' + w + '%;border-radius:99px;background:' + col + ';transition:width .4s ease;"></div></div></div>';
+        }).join('');
       }
-      window.__m4SmartSubChart = new Chart(canvas, {
-        type: 'line',
-        data: {
-          labels: projLabels,
-          datasets: [
-            { label: isFa ? 'مصرف ثبت‌شده (GB)' : 'Recorded Used (GB)', data: projActual, borderColor: c1, backgroundColor: c1 + '2c', fill: true, tension: 0.35, borderWidth: 2.5 },
-            { label: isFa ? 'پیش‌بینی با نرخ امروز (GB)' : 'Projected at Today Rate', data: projLine, borderColor: c2, borderDash: [5, 5], tension: 0.3, borderWidth: 2.2, fill: false }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { labels: { color: muted, boxWidth: 10, usePointStyle: true } } },
-          scales: {
-            x: { grid: { display: false }, ticks: { color: muted, font: { size: 11 } } },
-            y: { beginAtZero: true, grid: { color: border }, ticks: { color: muted, font: { size: 11 } } }
-          }
-        }
-      });
+    } else if (activeTab === 'quota') {
+      const pct = st.isUnlim ? 0 : Math.min(100, Math.round((st.used / st.limit) * 100));
+      const r = 70, circ = 2 * Math.PI * r, off = circ - (pct / 100) * circ;
+      body.innerHTML =
+        '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:28px;padding:10px 0;">' +
+          '<svg viewBox="0 0 180 180" style="width:176px;height:176px;">' +
+            '<circle cx="90" cy="90" r="' + r + '" fill="none" stroke="' + border + '" stroke-width="16"/>' +
+            '<circle cx="90" cy="90" r="' + r + '" fill="none" stroke="' + c1 + '" stroke-width="16" stroke-linecap="round" stroke-dasharray="' + circ.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '" transform="rotate(-90 90 90)"/>' +
+            '<text x="90" y="86" text-anchor="middle" fill="var(--text-primary)" font-size="26" font-weight="800" font-family="JetBrains Mono,monospace">' + (st.isUnlim ? '∞' : pct + '%') + '</text>' +
+            '<text x="90" y="108" text-anchor="middle" fill="var(--text-secondary)" font-size="11">' + (isFa ? 'مصرف‌شده' : 'Consumed') + '</text>' +
+          '</svg>' +
+          '<div style="min-width:180px;space-y:8px;font-size:13px;">' +
+            '<div style="margin-bottom:8px;display:flex;justify-content:space-between;gap:18px;"><span style="color:var(--text-secondary);">' + (isFa ? 'مصرف کل:' : 'Total Used:') + '</span><strong style="font-family:JetBrains Mono,monospace;">' + st.used.toFixed(2) + ' GB</strong></div>' +
+            '<div style="margin-bottom:8px;display:flex;justify-content:space-between;gap:18px;"><span style="color:var(--text-secondary);">' + (isFa ? 'باقی‌مانده:' : 'Remaining:') + '</span><strong style="font-family:JetBrains Mono,monospace;color:var(--accent);">' + (st.isUnlim ? '∞' : st.remain.toFixed(2) + ' GB') + '</strong></div>' +
+            '<div style="display:flex;justify-content:space-between;gap:18px;"><span style="color:var(--text-secondary);">' + (isFa ? 'مصرف امروز:' : 'Today:') + '</span><strong style="font-family:JetBrains Mono,monospace;">' + st.dailyUsed.toFixed(2) + ' GB</strong></div>' +
+          '</div>' +
+        '</div>';
+    } else {
+      const basePts = hist.length >= 2 ? hist.map(p => p.v) : [0, st.used];
+      const baseLbl = hist.length >= 2 ? hist.map(p => p.label) : [isFa ? 'شروع' : 'Start', isFa ? 'اکنون' : 'Now'];
+      const pace = st.dailyUsed > 0.01 ? st.dailyUsed : 0;
+      const projLbl = [...baseLbl], projVals = [...basePts];
+      for (let d = 1; d <= 5; d++) {
+        projLbl.push(isFa ? ('+' + d + ' روز') : ('+' + d + 'd'));
+        const nv = st.used + pace * d;
+        projVals.push(Number((!st.isUnlim ? Math.min(st.limit, nv) : nv).toFixed(2)));
+      }
+      const W = 560, H = 200, padL = 38, padR = 14, padT = 14, padB = 26;
+      const pw = W - padL - padR, ph = H - padT - padB;
+      const maxV = Math.max(1, ...projVals);
+      const xy = (v, i) => [padL + (i / Math.max(1, projVals.length - 1)) * pw, padT + ph - (v / maxV) * ph];
+      const actCount = basePts.length;
+      const actPts = projVals.slice(0, actCount).map((v, i) => xy(v, i));
+      const frcPts = projVals.slice(actCount - 1).map((v, i) => xy(v, i + actCount - 1));
+      const pathOf = (arr) => arr.map((p, i) => (i === 0 ? 'M' : 'L') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+      const areaD = pathOf(actPts) + ' L' + actPts[actPts.length - 1][0].toFixed(1) + ',' + (padT + ph) + ' L' + padL + ',' + (padT + ph) + ' Z';
+      const xticks = projLbl.map((lb, i) => '<text x="' + xy(0, i)[0].toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" fill="' + muted + '" font-size="10" font-family="JetBrains Mono,monospace">' + lb + '</text>').join('');
+      const grid = [0, 0.5, 1].map(f => {
+        const y = padT + ph - f * ph;
+        return '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="' + border + '" stroke-dasharray="3 3"/>'
+          + '<text x="' + (padL - 6) + '" y="' + (y + 3) + '" text-anchor="end" fill="' + muted + '" font-size="10" font-family="JetBrains Mono,monospace">' + (maxV * f).toFixed(1) + '</text>';
+      }).join('');
+      body.innerHTML =
+        '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:220px;display:block;">' +
+          '<defs><linearGradient id="m4subfg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="' + c1 + '" stop-opacity="0.4"/><stop offset="100%" stop-color="' + c1 + '" stop-opacity="0.02"/></linearGradient></defs>' +
+          grid + xticks +
+          '<path d="' + areaD + '" fill="url(#m4subfg)"/>' +
+          '<path d="' + pathOf(actPts) + '" fill="none" stroke="' + c1 + '" stroke-width="2.6" stroke-linejoin="round"/>' +
+          '<path d="' + pathOf(frcPts) + '" fill="none" stroke="' + c2 + '" stroke-width="2.2" stroke-dasharray="5 5"/>' +
+        '</svg>';
     }
   }
 
-  // Cross-tab listener: sync ONLY color theme — NEVER light/dark mode!
   window.addEventListener('storage', function(e) {
     if (e.key === THEME_KEY && e.newValue) {
       document.documentElement.setAttribute('data-theme', e.newValue);
-      setTimeout(renderSmartAnalytics, 60);
+      setTimeout(renderSmartSvg, 40);
     }
   });
-
   window.addEventListener('DOMContentLoaded', () => {
     const modeObs = new MutationObserver(() => {
-      const m = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
-      try { localStorage.setItem(MODE_KEY, m); } catch(_) {}
-      setTimeout(renderSmartAnalytics, 40);
+      try { localStorage.setItem(MODE_KEY, document.documentElement.classList.contains('dark') ? 'dark' : 'light'); } catch(_) {}
+      setTimeout(renderSmartSvg, 40);
     });
     modeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-
-    // Re-render smart chart once real configs finish loading
-    let polls = 0;
-    const timer = setInterval(() => {
-      polls++;
-      if ((Array.isArray(window.__loadedConfigs) && window.__loadedConfigs.length > 0) || polls > 20) {
-        renderSmartAnalytics();
-        if (Array.isArray(window.__loadedConfigs) && window.__loadedConfigs.length > 0) clearInterval(timer);
-      }
+    renderSmartSvg();
+    let n = 0;
+    const iv = setInterval(() => {
+      n++;
+      renderSmartSvg();
+      if ((Array.isArray(window.__loadedConfigs) && window.__loadedConfigs.length > 0) || n > 15) clearInterval(iv);
     }, 600);
-    setTimeout(renderSmartAnalytics, 250);
   });
-
-  window.__renderMagns4SmartSub = renderSmartAnalytics;
+  window.__renderMagns4SmartSub = renderSmartSvg;
 })();
 </script>
-<style id="magns4-safety-css">svg{max-width:100%;}canvas{max-width:100%;}</style>
 </head>
 <body>
   <div id="scroll-progress" aria-hidden="true"></div>
@@ -2263,7 +2220,7 @@ html[data-theme="glass-light"] .card {
       });
     }
 
-    function renderIndividualConfigs() { if (window.__renderMagns4SmartSub) { try { window.__renderMagns4SmartSub(); } catch(_) {} }
+    function renderIndividualConfigs() {
       const listEl = document.getElementById('configs-list');
       const countEl = document.getElementById('configs-count');
       if (!listEl) return;
@@ -2346,6 +2303,7 @@ html[data-theme="glass-light"] .card {
           </div>
         `;
       }).join('');
+      if (window.__renderMagns4SmartSub) { try { window.__renderMagns4SmartSub(); } catch(_) {} }
     }
 
     function copySingleConfig(idx) {

@@ -61,8 +61,8 @@
   <style>
     :root {
       --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-      --color-primary: #C2410C;
-      --color-primary-hover: #9A3412;
+      --color-primary: #0891b2;
+      --color-primary-hover: #7c3aed;
       --color-on-primary: #FFFFFF;
       --color-secondary: #059669;
       --color-success: #047857;
@@ -88,8 +88,8 @@
     }
 
     html.dark {
-      --color-primary: #EA580C;
-      --color-primary-hover: #F97316;
+      --color-primary: #22d3ee;
+      --color-primary-hover: #8b5cf6;
       --color-on-primary: #FFFFFF;
       --color-secondary: #10B981;
       --color-success: #34D399;
@@ -307,17 +307,18 @@
     }
 
     .btn-keycap-primary {
-      background: var(--color-primary);
+      background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover, var(--color-secondary)));
       color: var(--color-on-primary);
-      border: 1px solid rgba(0, 0, 0, 0.2);
-      border-bottom: 2px solid rgba(0, 0, 0, 0.32);
-      border-radius: 10px;
-      transition: transform 200ms var(--ease-out-expo), background-color 180ms ease, box-shadow 200ms var(--ease-out-expo);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-bottom: 2px solid rgba(0, 0, 0, 0.28);
+      border-radius: 12px;
+      box-shadow: 0 6px 18px -6px color-mix(in srgb, var(--color-primary) 55%, transparent);
+      transition: transform 200ms var(--ease-out-expo), filter 180ms ease, box-shadow 200ms var(--ease-out-expo);
     }
     .btn-keycap-primary:hover {
-      background: var(--color-primary-hover);
+      filter: brightness(1.08);
       transform: translateY(-1px);
-      box-shadow: 0 6px 16px -4px color-mix(in srgb, var(--color-primary) 40%, transparent);
+      box-shadow: 0 10px 24px -6px color-mix(in srgb, var(--color-primary) 65%, transparent);
     }
     .btn-keycap-primary:active {
       transform: translateY(1px) scale(0.98);
@@ -504,7 +505,6 @@
     }
   </style>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <style id="magns4-themes-v4">
 html[data-theme="ember"] {
   --color-primary: #ea580c;
@@ -1243,21 +1243,22 @@ html[data-theme="glass-light"] .card {
 <script>
 (function(){
   const THEME_KEY = 'magnus-v4-theme';
-  const MODE_KEY = 'magnus-panel-mode'; // STRICTLY INDEPENDENT from subscription page
+  const MODE_KEY = 'magnus-panel-mode'; // INDEPENDENT from subscription page!
   const OV_HIST_KEY = 'magns4-real-ov-history';
 
   const urlTheme = new URLSearchParams(window.location.search).get('theme');
-  const initialTheme = urlTheme || window.__MAGNS4_THEME__ || localStorage.getItem(THEME_KEY) || 'aurora';
-  const initialMode = localStorage.getItem(MODE_KEY) || 'dark';
+  const savedTheme = (function(){ try { return localStorage.getItem(THEME_KEY); } catch(_) { return null; } })();
+  const initialTheme = (urlTheme && urlTheme !== 'system') ? urlTheme : ((savedTheme && savedTheme !== 'system') ? savedTheme : (window.__MAGNS4_THEME__ || 'aurora'));
+  const initialMode = (function(){ try { return localStorage.getItem(MODE_KEY); } catch(_) { return null; } })() || 'dark';
+
   document.documentElement.setAttribute('data-theme', initialTheme);
   document.documentElement.classList.toggle('dark', initialMode === 'dark');
   try { localStorage.setItem(THEME_KEY, initialTheme); } catch(_) {}
 
-  function cssVar(name, fallback) {
-    return (getComputedStyle(document.documentElement).getPropertyValue(name) || '').trim() || fallback;
+  function cssVar(name, fb) {
+    return (getComputedStyle(document.documentElement).getPropertyValue(name) || '').trim() || fb;
   }
 
-  // Record real per-user snapshot in localStorage (ZERO fake numbers)
   window.__recordUserUsageSnapshot = function(idClean, usedGb) {
     const key = 'magns4-uhist-' + idClean;
     let hist = [];
@@ -1265,7 +1266,6 @@ html[data-theme="glass-light"] .card {
     if (!Array.isArray(hist)) hist = [];
     const now = Date.now();
     const last = hist[hist.length - 1];
-    // Append if first point, value changed, or >= 5 minutes passed
     if (!last || Math.abs(last.v - usedGb) > 0.001 || (now - last.t) > 300000) {
       hist.push({ t: now, v: Number(usedGb.toFixed(3)) });
       if (hist.length > 24) hist = hist.slice(-24);
@@ -1274,12 +1274,11 @@ html[data-theme="glass-light"] .card {
     return hist;
   };
 
-  // Build crisp SVG sparkline from REAL history points
   window.__buildRealSparkSvg = function(hist, color, paused) {
     const pts = (hist && hist.length >= 2)
       ? hist.map(p => p.v)
       : (hist && hist.length === 1 ? [0, hist[0].v] : [0, 0]);
-    const w = 260, h = 52, padY = 6;
+    const w = 260, h = 52, padY = 7;
     const min = Math.min(...pts);
     const max = Math.max(...pts);
     const span = (max - min) || 1;
@@ -1294,191 +1293,226 @@ html[data-theme="glass-light"] .card {
     const gid = 'sg' + Math.random().toString(36).slice(2, 8);
     return '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" style="width:100%;height:100%;display:block;">'
       + '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1">'
-      + '<stop offset="0%" stop-color="' + stroke + '" stop-opacity="0.38"/>'
-      + '<stop offset="100%" stop-color="' + stroke + '" stop-opacity="0.01"/>'
+      + '<stop offset="0%" stop-color="' + stroke + '" stop-opacity="0.42"/>'
+      + '<stop offset="100%" stop-color="' + stroke + '" stop-opacity="0.02"/>'
       + '</linearGradient></defs>'
       + '<path d="' + areaD + '" fill="url(#' + gid + ')"/>'
-      + '<path d="' + lineD + '" fill="none" stroke="' + stroke + '" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'
+      + '<path d="' + lineD + '" fill="none" stroke="' + stroke + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
       + '</svg>';
   };
 
-  // Real Overview & Users charts powered strictly by window.currentConfig.users + window.sysUsageData
+  function svgAreaChart(labels, s1, s2, name1, name2, c1, c2, muted, border) {
+    const W = 560, H = 200, padL = 38, padR = 12, padT = 14, padB = 26;
+    const pw = W - padL - padR, ph = H - padT - padB;
+    const maxV = Math.max(1, ...s1, ...s2);
+    const n = Math.max(2, labels.length);
+    const xy = (arr) => arr.map((v, i) => [
+      padL + (i / (n - 1)) * pw,
+      padT + ph - (v / maxV) * ph
+    ]);
+    const p1 = xy(s1), p2 = xy(s2);
+    const line = (pts) => pts.map((p, i) => (i === 0 ? 'M' : 'L') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+    const area = (pts) => line(pts) + ' L' + (padL + pw).toFixed(1) + ',' + (padT + ph) + ' L' + padL + ',' + (padT + ph) + ' Z';
+    const grid = [0, 0.25, 0.5, 0.75, 1].map(f => {
+      const y = padT + ph - f * ph;
+      return '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="' + border + '" stroke-dasharray="3 3"/>'
+        + '<text x="' + (padL - 6) + '" y="' + (y + 3).toFixed(1) + '" text-anchor="end" fill="' + muted + '" font-size="10" font-family="JetBrains Mono,monospace">' + (maxV * f).toFixed(maxV >= 10 ? 0 : 1) + '</text>';
+    }).join('');
+    const xticks = labels.map((lb, i) => {
+      if (labels.length > 6 && i % Math.ceil(labels.length / 5) !== 0 && i !== labels.length - 1) return '';
+      const x = padL + (i / (n - 1)) * pw;
+      return '<text x="' + x.toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" fill="' + muted + '" font-size="10" font-family="JetBrains Mono,monospace">' + lb + '</text>';
+    }).join('');
+    const dots1 = p1.map(p => '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3" fill="' + c1 + '"/>').join('');
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:100%;display:block;">'
+      + '<defs>'
+      + '<linearGradient id="m4ovg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="' + c1 + '" stop-opacity="0.42"/><stop offset="100%" stop-color="' + c1 + '" stop-opacity="0.02"/></linearGradient>'
+      + '<linearGradient id="m4ovg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="' + c2 + '" stop-opacity="0.34"/><stop offset="100%" stop-color="' + c2 + '" stop-opacity="0.02"/></linearGradient>'
+      + '</defs>'
+      + grid + xticks
+      + '<path d="' + area(p2) + '" fill="url(#m4ovg2)"/>'
+      + '<path d="' + line(p2) + '" fill="none" stroke="' + c2 + '" stroke-width="2" stroke-linejoin="round"/>'
+      + '<path d="' + area(p1) + '" fill="url(#m4ovg1)"/>'
+      + '<path d="' + line(p1) + '" fill="none" stroke="' + c1 + '" stroke-width="2.6" stroke-linejoin="round"/>'
+      + dots1
+      + '</svg>'
+      + '<div style="display:flex;gap:14px;justify-content:center;font-size:11px;margin-top:4px;color:' + muted + ';">'
+      + '<span style="display:inline-flex;align-items:center;gap:5px;"><i style="width:9px;height:9px;border-radius:99px;background:' + c1 + ';display:inline-block;"></i>' + name1 + '</span>'
+      + '<span style="display:inline-flex;align-items:center;gap:5px;"><i style="width:9px;height:9px;border-radius:99px;background:' + c2 + ';display:inline-block;"></i>' + name2 + '</span>'
+      + '</div>';
+  }
+
+  function svgDonut(pct, centerText, subText, c1, c2, track) {
+    const r = 64, circ = 2 * Math.PI * r;
+    const clamped = Math.max(0, Math.min(100, pct));
+    const off = circ - (clamped / 100) * circ;
+    return '<svg viewBox="0 0 160 160" style="width:158px;height:158px;display:block;margin:0 auto;">'
+      + '<circle cx="80" cy="80" r="' + r + '" fill="none" stroke="' + track + '" stroke-width="14"/>'
+      + '<circle cx="80" cy="80" r="' + r + '" fill="none" stroke="' + c1 + '" stroke-width="14" stroke-linecap="round" stroke-dasharray="' + circ.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '" transform="rotate(-90 80 80)" style="transition:stroke-dashoffset .4s ease;"/>'
+      + '<text x="80" y="76" text-anchor="middle" fill="var(--color-text)" font-size="22" font-weight="800" font-family="JetBrains Mono,monospace">' + centerText + '</text>'
+      + '<text x="80" y="96" text-anchor="middle" fill="var(--color-text-muted)" font-size="11">' + subText + '</text>'
+      + '</svg>';
+  }
+
+  function svgBarList(items, c1, track) {
+    if (!items.length) return '<div style="text-align:center;padding:24px;font-size:12px;color:var(--color-text-muted);">هنوز کاربری برای نمایش نمودار ثبت نشده است.</div>';
+    const maxV = Math.max(0.01, ...items.map(x => x.val));
+    return items.map(x => {
+      const pct = Math.max(2, Math.round((x.val / maxV) * 100));
+      return '<div style="margin-bottom:9px;">'
+        + '<div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:3px;">'
+        + '<span style="font-weight:600;color:var(--color-text);">' + x.name + '</span>'
+        + '<span dir="ltr" style="font-family:JetBrains Mono,monospace;color:var(--color-text-muted);">' + x.val.toFixed(2) + ' GB</span></div>'
+        + '<div style="height:8px;border-radius:99px;background:' + track + ';overflow:hidden;">'
+        + '<div style="height:100%;width:' + pct + '%;border-radius:99px;background:linear-gradient(90deg,' + c1 + ',var(--color-primary-hover,' + c1 + '));"></div></div></div>';
+    }).join('');
+  }
+
   window.__updateMagns4RealCharts = function(enriched, reqsPerGb) {
-    if (!window.Chart) return;
     const isFa = (typeof lang !== 'undefined' ? lang : 'fa') === 'fa';
     const c1 = cssVar('--chart-1', '#22d3ee');
     const c2 = cssVar('--chart-2', '#8b5cf6');
     const muted = cssVar('--color-text-muted', '#94a3b8');
-    const border = cssVar('--color-border', 'rgba(148,163,184,0.16)');
+    const border = cssVar('--color-border', 'rgba(148,163,184,0.2)');
 
-    const totalUsed = enriched.reduce((s, x) => s + x.reqs / reqsPerGb, 0);
-    const totalDaily = enriched.reduce((s, x) => s + x.dReqs / reqsPerGb, 0);
-    const totalLimit = enriched.reduce((s, x) => s + (x.u.limitTotalReq ? x.u.limitTotalReq / reqsPerGb : 0), 0);
+    const list = Array.isArray(enriched) ? enriched : [];
+    const rGb = reqsPerGb || 1000000;
+    const totalUsed = list.reduce((s, x) => s + (x.reqs || 0) / rGb, 0);
+    const totalDaily = list.reduce((s, x) => s + (x.dReqs || 0) / rGb, 0);
+    const totalLimit = list.reduce((s, x) => s + (x.u && x.u.limitTotalReq ? x.u.limitTotalReq / rGb : 0), 0);
     const totalRemain = Math.max(0, totalLimit - totalUsed);
-    const activeCount = enriched.filter(x => !x.u.isPaused && !x.isAutoDisabled).length;
+    const activeCount = list.filter(x => x.u && !x.u.isPaused && !x.isAutoDisabled).length;
 
-    // Record real overview snapshot in localStorage
     let ovHist = [];
     try { ovHist = JSON.parse(localStorage.getItem(OV_HIST_KEY) || '[]'); } catch(_) { ovHist = []; }
     if (!Array.isArray(ovHist)) ovHist = [];
     const now = Date.now();
     const label = new Date(now).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     const last = ovHist[ovHist.length - 1];
-    if (!last || Math.abs(last.total - totalUsed) > 0.001 || last.active !== activeCount || (now - last.t) > 120000) {
+    if (list.length > 0 && (!last || Math.abs(last.total - totalUsed) > 0.001 || last.active !== activeCount || (now - last.t) > 120000)) {
       ovHist.push({ t: now, label, total: Number(totalUsed.toFixed(2)), daily: Number(totalDaily.toFixed(2)), active: activeCount });
       if (ovHist.length > 20) ovHist = ovHist.slice(-20);
       try { localStorage.setItem(OV_HIST_KEY, JSON.stringify(ovHist)); } catch(_) {}
     }
 
     const ov = document.getElementById('view-overview');
-    if (ov && !document.getElementById('m4-real-overview')) {
-      const wrap = document.createElement('div');
-      wrap.id = 'm4-real-overview';
-      wrap.className = 'm4-ov-grid';
+    if (ov) {
+      let wrap = document.getElementById('m4-real-overview');
+      if (!wrap) {
+        wrap = document.createElement('div');
+        wrap.id = 'm4-real-overview';
+        wrap.className = 'm4-ov-grid';
+        ov.prepend(wrap);
+      }
+      const labels = ovHist.length >= 2 ? ovHist.map(p => p.label) : [isFa ? 'شروع' : 'Start', label];
+      const s1 = ovHist.length >= 2 ? ovHist.map(p => p.total) : [0, Number(totalUsed.toFixed(2))];
+      const s2 = ovHist.length >= 2 ? ovHist.map(p => p.daily) : [0, Number(totalDaily.toFixed(2))];
+      const pct = totalLimit > 0 ? Math.min(100, Math.round((totalUsed / totalLimit) * 100)) : 0;
+
+      const curTheme = document.documentElement.getAttribute('data-theme') || 'aurora';
+      const themeOpts = [
+        ['aurora','شفق قطبی · Aurora'],['glass','شیشه‌ای · Glass'],['glass-light','کریستال · Crystal'],
+        ['ember','اخگر · Ember'],['ocean','اقیانوس · Ocean'],['forest','جنگل · Forest'],
+        ['sunset','غروب · Sunset'],['dracula','دراکولا · Dracula'],['nord','نوردیک · Nord'],
+        ['catppuccin','کاتپوچین · Catppuccin'],['tokyo','توکیو · Tokyo'],['emerald','زمردی · Emerald'],
+        ['sapphire','کبود · Sapphire'],['amethyst','آمیتیست · Amethyst'],['rose','رز · Rose'],
+        ['amber','کهربا · Amber'],['obsidian','ابسیدین · Obsidian'],['sakura','ساکورا · Sakura'],
+        ['mint','نعنایی · Mint'],['bronze','برنزی · Bronze'],['crimson','زرشکی · Crimson'],
+        ['monochrome','تک‌رنگ · Mono']
+      ].map(([k, lbl]) => '<option value="' + k + '"' + (k === curTheme ? ' selected' : '') + '>' + lbl + '</option>').join('');
+
       wrap.innerHTML =
         '<div class="m4-panel-box m4-col-8">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">' +
-            '<div><div id="m4-ov-title" style="font-weight:700;font-size:15px;"></div>' +
-            '<div id="m4-ov-sub" style="font-size:11px;color:var(--color-text-muted);margin-top:2px;"></div></div>' +
-            '<span id="m4-ov-live" style="font-family:JetBrains Mono,monospace;font-size:11px;color:var(--color-primary);"></span>' +
+            '<div>' +
+              '<div style="font-weight:700;font-size:15px;color:var(--color-text);">' + (isFa ? 'نمودار زنده وضعیت و مصرف پنل' : 'Live Panel Traffic & Status') + '</div>' +
+              '<div style="font-size:11px;color:var(--color-text-muted);margin-top:2px;">' + (isFa ? 'متصل به داده‌های واقعی D1 · نسخه ۴.۰.۰' : 'Live Cloudflare D1 telemetry · v4.0.0') + '</div>' +
+            '</div>' +
+            '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+              '<select id="m4-quick-theme" aria-label="Theme" onchange="window.changeThemeVariant(this.value)" style="background:var(--color-bg-alt);color:var(--color-text);border:1px solid var(--color-border);border-radius:0.65rem;padding:4px 8px;font-size:11px;outline:none;">' + themeOpts + '</select>' +
+              '<span dir="ltr" style="font-family:JetBrains Mono,monospace;font-size:11.5px;color:var(--color-primary);font-weight:700;">' + totalUsed.toFixed(2) + ' GB · ' + activeCount + '/' + list.length + '</span>' +
+            '</div>' +
           '</div>' +
-          '<div style="height:240px;position:relative;"><canvas id="m4-ov-line"></canvas></div>' +
+          '<div style="min-height:200px;">' + svgAreaChart(labels, s1, s2, isFa ? 'مصرف کل (GB)' : 'Total (GB)', isFa ? 'مصرف امروز (GB)' : 'Today (GB)', c1, c2, muted, border) + '</div>' +
         '</div>' +
-        '<div class="m4-panel-box m4-col-4" style="display:flex;flex-direction:column;justify-content:space-between;">' +
-          '<div><div id="m4-donut-title" style="font-weight:700;font-size:15px;"></div>' +
-          '<div id="m4-donut-sub" style="font-size:11px;color:var(--color-text-muted);margin-top:2px;"></div></div>' +
-          '<div style="height:190px;position:relative;margin:8px 0;"><canvas id="m4-ov-donut"></canvas></div>' +
-          '<div id="m4-donut-meta" style="display:flex;justify-content:space-between;font-family:JetBrains Mono,monospace;font-size:11px;color:var(--color-text-muted);"></div>' +
+        '<div class="m4-panel-box m4-col-4" style="display:flex;flex-direction:column;justify-content:space-between;gap:8px;">' +
+          '<div>' +
+            '<div style="font-weight:700;font-size:15px;color:var(--color-text);">' + (isFa ? 'سهمیه کل پنل' : 'Panel Quota') + '</div>' +
+            '<div style="font-size:11px;color:var(--color-text-muted);margin-top:2px;">' + (isFa ? 'مصرف‌شده در برابر باقی‌مانده' : 'Used vs remaining') + '</div>' +
+          '</div>' +
+          svgDonut(totalLimit > 0 ? pct : 0, totalLimit > 0 ? pct + '%' : '∞', totalUsed.toFixed(1) + ' GB', c1, c2, border) +
+          '<div style="display:flex;justify-content:space-between;font-family:JetBrains Mono,monospace;font-size:11px;color:var(--color-text-muted);">' +
+            '<span>' + (isFa ? 'مصرف:' : 'Used:') + ' ' + totalUsed.toFixed(2) + ' GB</span>' +
+            '<span>' + (isFa ? 'باقی:' : 'Left:') + ' ' + (totalLimit > 0 ? totalRemain.toFixed(1) + ' GB' : '∞') + '</span>' +
+          '</div>' +
         '</div>';
-      ov.prepend(wrap);
     }
 
-    const tEl = document.getElementById('m4-ov-title');
-    if (tEl) tEl.textContent = isFa ? 'نمودار واقعی مصرف و کاربران فعال پنل' : 'Live Panel Traffic & Active Users';
-    const sEl = document.getElementById('m4-ov-sub');
-    if (sEl) sEl.textContent = isFa ? 'داده‌های واقعی ذخیره‌شده از دیتابیس D1 کلودفلر' : 'Real telemetry recorded from Cloudflare D1';
-    const lEl = document.getElementById('m4-ov-live');
-    if (lEl) lEl.textContent = totalUsed.toFixed(2) + ' GB · ' + activeCount + '/' + enriched.length + (isFa ? ' فعال' : ' active');
-    const dtEl = document.getElementById('m4-donut-title');
-    if (dtEl) dtEl.textContent = isFa ? 'وضعیت سهمیه کل پنل' : 'Total Panel Quota';
-    const dsEl = document.getElementById('m4-donut-sub');
-    if (dsEl) dsEl.textContent = isFa ? 'مصرف‌شده در برابر باقی‌مانده واقعی' : 'Real used vs remaining capacity';
-    const dmEl = document.getElementById('m4-donut-meta');
-    if (dmEl) dmEl.innerHTML = '<span>' + (isFa ? 'مصرف:' : 'Used:') + ' ' + totalUsed.toFixed(2) + ' GB</span><span>' + (isFa ? 'باقی:' : 'Left:') + ' ' + (totalLimit > 0 ? totalRemain.toFixed(1) + ' GB' : '∞') + '</span>';
-
-    // Line Chart (if only 1 snapshot exists, show baseline from 0 to actual current so it's 100% honest)
-    const seriesLabels = ovHist.length >= 2 ? ovHist.map(p => p.label) : [isFa ? 'شروع' : 'Start', ovHist[0]?.label || label];
-    const seriesTotal = ovHist.length >= 2 ? ovHist.map(p => p.total) : [0, totalUsed];
-    const seriesDaily = ovHist.length >= 2 ? ovHist.map(p => p.daily) : [0, totalDaily];
-
-    const lineCanvas = document.getElementById('m4-ov-line');
-    if (lineCanvas) {
-      if (window.__m4LineChart) window.__m4LineChart.destroy();
-      window.__m4LineChart = new Chart(lineCanvas, {
-        type: 'line',
-        data: {
-          labels: seriesLabels,
-          datasets: [
-            { label: isFa ? 'مصرف کل (GB)' : 'Total Used (GB)', data: seriesTotal, borderColor: c1, backgroundColor: c1 + '2b', fill: true, tension: 0.35, borderWidth: 2.5, pointRadius: 3 },
-            { label: isFa ? 'مصرف امروز (GB)' : 'Today (GB)', data: seriesDaily, borderColor: c2, backgroundColor: c2 + '22', fill: true, tension: 0.35, borderWidth: 2, pointRadius: 2.5 }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { labels: { color: muted, boxWidth: 10, usePointStyle: true } } },
-          scales: {
-            x: { grid: { display: false }, ticks: { color: muted, font: { size: 11 } } },
-            y: { beginAtZero: true, grid: { color: border }, ticks: { color: muted, font: { size: 11 } } }
-          }
-        }
-      });
-    }
-
-    const donutCanvas = document.getElementById('m4-ov-donut');
-    if (donutCanvas) {
-      if (window.__m4DonutChart) window.__m4DonutChart.destroy();
-      const dData = totalLimit > 0 ? [Number(totalUsed.toFixed(2)), Number(totalRemain.toFixed(2))] : [Math.max(0.01, Number(totalUsed.toFixed(2))), 100];
-      window.__m4DonutChart = new Chart(donutCanvas, {
-        type: 'doughnut',
-        data: {
-          labels: totalLimit > 0
-            ? [isFa ? 'مصرف‌شده (GB)' : 'Used (GB)', isFa ? 'باقی‌مانده (GB)' : 'Remaining (GB)']
-            : [isFa ? 'مصرف‌شده (GB)' : 'Used (GB)', isFa ? 'نامحدود' : 'Unlimited'],
-          datasets: [{ data: dData, backgroundColor: [c1, c2 + '40'], borderColor: 'transparent', hoverOffset: 6 }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          cutout: '68%',
-          plugins: { legend: { position: 'bottom', labels: { color: muted, boxWidth: 10, usePointStyle: true, font: { size: 11 } } } }
-        }
-      });
-    }
-
-    // Real Top Users Bar Chart inside #view-users
     const usersView = document.getElementById('view-users');
-    if (usersView && !document.getElementById('m4-users-bar-card') && enriched.length > 0) {
-      const card = document.createElement('div');
-      card.id = 'm4-users-bar-card';
-      card.className = 'm4-panel-box';
-      card.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><strong id="m4-ubar-title" style="font-size:14px;"></strong><span id="m4-ubar-sub" style="font-size:11px;color:var(--color-text-muted);"></span></div><div style="height:190px;position:relative;"><canvas id="m4-users-bar"></canvas></div>';
-      const tblWrap = document.getElementById('tbl-users')?.parentElement;
-      if (tblWrap) tblWrap.before(card);
-    }
-    const ubTitle = document.getElementById('m4-ubar-title');
-    if (ubTitle) ubTitle.textContent = isFa ? 'مقایسه مصرف واقعی کاربران' : 'Real User Traffic Comparison';
-    const ubSub = document.getElementById('m4-ubar-sub');
-    if (ubSub) ubSub.textContent = enriched.length + (isFa ? ' کاربر ثبت‌شده' : ' accounts');
-    const barCanvas = document.getElementById('m4-users-bar');
-    if (barCanvas && enriched.length > 0) {
-      const sorted = [...enriched].sort((a, b) => b.reqs - a.reqs).slice(0, 10);
-      if (window.__m4BarChart) window.__m4BarChart.destroy();
-      window.__m4BarChart = new Chart(barCanvas, {
-        type: 'bar',
-        data: {
-          labels: sorted.map(x => (x.u.name || 'User').slice(0, 14)),
-          datasets: [{
-            label: isFa ? 'مصرف‌شده (GB)' : 'Used (GB)',
-            data: sorted.map(x => Number((x.reqs / reqsPerGb).toFixed(2))),
-            backgroundColor: c1,
-            borderRadius: 6,
-            maxBarThickness: 36
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: {
-            x: { grid: { display: false }, ticks: { color: muted, font: { size: 11 } } },
-            y: { beginAtZero: true, grid: { color: border }, ticks: { color: muted, font: { size: 11 } } }
-          }
-        }
-      });
+    if (usersView) {
+      let barCard = document.getElementById('m4-users-bar-card');
+      if (!barCard) {
+        barCard = document.createElement('div');
+        barCard.id = 'm4-users-bar-card';
+        barCard.className = 'm4-panel-box';
+        barCard.style.marginBottom = '1rem';
+        const tblWrap = document.getElementById('tbl-users')?.parentElement;
+        if (tblWrap) tblWrap.before(barCard); else usersView.prepend(barCard);
+      }
+      const sorted = [...list].sort((a, b) => (b.reqs || 0) - (a.reqs || 0)).slice(0, 8).map(x => ({
+        name: (x.u?.name || 'User'),
+        val: (x.reqs || 0) / rGb
+      }));
+      barCard.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">' +
+          '<strong style="font-size:14px;color:var(--color-text);">' + (isFa ? 'مقایسه مصرف واقعی کاربران' : 'Real User Traffic Comparison') + '</strong>' +
+          '<span style="font-family:JetBrains Mono,monospace;font-size:11px;color:var(--color-text-muted);">' + list.length + (isFa ? ' کاربر' : ' users') + '</span>' +
+        '</div>' + svgBarList(sorted, c1, border);
     }
   };
 
-  // Sync ONLY color theme when user changes theme dropdown; keep light/dark mode independent!
-  window.changeThemeVariant = function(val) {
-    const v = val || 'aurora';
+  window.changeThemeVariant = function(val, skipPost) {
+    const v = (val && val !== 'system') ? val : 'aurora';
     document.documentElement.setAttribute('data-theme', v);
-    try { localStorage.setItem(THEME_KEY, v); localStorage.setItem('magnus-theme-variant', v); } catch(_) {}
-    fetch('/api/theme', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ theme: v }) }).catch(() => {});
-    if (typeof renderUsersTable === 'function') renderUsersTable();
+    try { localStorage.setItem(THEME_KEY, v); } catch(_) {}
+    const sel = document.getElementById('theme-selector');
+    if (sel && sel.value !== v) sel.value = v;
+    const qsel = document.getElementById('m4-quick-theme');
+    if (qsel && qsel.value !== v) qsel.value = v;
+    if (!skipPost) {
+      fetch('/api/theme', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ theme: v }) }).catch(() => {});
+    }
+    if (typeof window.__updateMagns4RealCharts === 'function') {
+      window.__updateMagns4RealCharts(window.__lastEnrichedUsers || [], window.__lastReqsPerGb || 1000000);
+    }
+    if (typeof renderUsersTable === 'function') { try { renderUsersTable(); } catch(_) {} }
   };
 
+  // Immediate render on DOMContentLoaded — does NOT wait for CDN or login!
   window.addEventListener('DOMContentLoaded', () => {
     const sel = document.getElementById('theme-selector');
     if (sel) sel.value = initialTheme;
+    // Inject quick theme swatch bar right above overview content
+    window.__updateMagns4RealCharts([], 1000000);
+
+    // Watch Light/Dark toggle & save independently in magnus-panel-mode
     const modeObs = new MutationObserver(() => {
       const m = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
       try { localStorage.setItem(MODE_KEY, m); } catch(_) {}
-      if (typeof window.__lastEnrichedUsers !== 'undefined' && typeof window.__lastReqsPerGb !== 'undefined') {
-        window.__updateMagns4RealCharts(window.__lastEnrichedUsers, window.__lastReqsPerGb);
-      }
+      window.__updateMagns4RealCharts(window.__lastEnrichedUsers || [], window.__lastReqsPerGb || 1000000);
     });
     modeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+
+    // Re-run whenever data arrives
+    let checks = 0;
+    const iv = setInterval(() => {
+      checks++;
+      if (window.currentConfig && Array.isArray(window.currentConfig.users)) {
+        if (typeof renderUsersTable === 'function') { try { renderUsersTable(); } catch(_) {} }
+        if (checks > 20) clearInterval(iv);
+      }
+      if (checks > 40) clearInterval(iv);
+    }, 800);
   });
 })();
 </script>
@@ -3583,7 +3617,7 @@ proxyip.cmliussss.net" class="w-full px-3.5 py-2.5 font-mono text-sm resize-none
       }
       applyLang();
 
-      if (localStorage.getItem('theme') !== 'light') {
+      if (localStorage.getItem('magnus-panel-mode') !== 'light') {
           document.documentElement.classList.add('dark');
       } else {
           document.documentElement.classList.remove('dark');
@@ -3591,7 +3625,7 @@ proxyip.cmliussss.net" class="w-full px-3.5 py-2.5 font-mono text-sm resize-none
 
       function toggleTheme() {
           document.documentElement.classList.toggle('dark');
-          localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+          localStorage.setItem('magnus-panel-mode', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
       }
 
       function checkVersionPopup() {
@@ -5498,19 +5532,7 @@ proxyip.cmliussss.net" class="w-full px-3.5 py-2.5 font-mono text-sm resize-none
           updateUI();
       }
 
-      window.changeThemeVariant = function(val) {
-          const v = val || 'system';
-          localStorage.setItem('magnus-theme-variant', v);
-          if (v === 'system') {
-              document.documentElement.removeAttribute('data-theme');
-          } else {
-              document.documentElement.setAttribute('data-theme', v);
-              if (v === 'dracula') {
-                  document.documentElement.classList.add('dark');
-                  localStorage.setItem('theme', 'dark');
-              }
-          }
-      };
+      // v4.0.0: changeThemeVariant is managed in head (theme-only sync, independent light/dark mode).
 
       function initMagnusMotion() {
           const sc = document.querySelector('.scroll-content');
@@ -5555,10 +5577,10 @@ proxyip.cmliussss.net" class="w-full px-3.5 py-2.5 font-mono text-sm resize-none
       }
 
       window.addEventListener('DOMContentLoaded', () => {
-          const savedVar = localStorage.getItem('magnus-theme-variant') || 'system';
+          const savedVar = localStorage.getItem('magnus-v4-theme') || window.__MAGNS4_THEME__ || 'aurora';
           const sel = document.getElementById('theme-selector');
           if (sel) sel.value = savedVar;
-          window.changeThemeVariant(savedVar);
+          if (window.changeThemeVariant) window.changeThemeVariant(savedVar, true);
 
           const pwdEl = document.getElementById('pwd');
           if (pwdEl) {
