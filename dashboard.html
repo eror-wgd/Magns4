@@ -1837,63 +1837,69 @@ html[data-theme="glass-light"] .card {
     if (sel) sel.value = initialTheme;
     window.__updateMagns4RealCharts([], 6000);
 
-    // Upgrade #view-advanced cards with bold titles + muted sub-option lists
+    // Upgrade ALL 9 #view-advanced cards with bold titles + muted sub-option lists
     function buildAdvCards() {
       const adv = document.getElementById('view-advanced');
       if (!adv) return;
+      const isFa = (typeof lang !== 'undefined' ? lang : (document.documentElement.dir === 'rtl' ? 'fa' : 'en')) === 'fa';
+      const fallbackMap = {
+        adv_network_dns: isFa ? ['آی‌پی‌های تمیز', 'امضای امنیتی', 'آی‌پی تحلیلگر', 'تحلیلگر سفارشی (DoH)'] : ['Clean IPs', 'TLS Signature', 'Resolver IP', 'Custom DoH'],
+        adv_proxy_relay: isFa ? ['آی‌پی پروکسی', 'پیشوند NAT64', 'کانفیگ‌های مستقیم'] : ['Proxy IPs', 'NAT64 Prefix', 'Direct Configs'],
+        adv_routing_title: isFa ? ['مسیریابی مستقیم سفارشی', 'دامنه، IP و Geo'] : ['Custom Direct Routing', 'Domain, IP & Geo'],
+        adv_upstream_title: isFa ? ['لینک سرور VLESS', 'Sing-Box / Clash'] : ['VLESS Server Link', 'Sing-Box / Clash'],
+        adv_subscription: isFa ? ['روش نام‌گذاری', 'پیشوند نام', 'درخواست هر گیگابایت', 'ورودی‌های اطلاعاتی'] : ['Naming Strategy', 'Name Prefix', 'Requests per GB', 'Info Entries'],
+        adv_protocol: isFa ? ['اتصال سریع (TFO)', 'سلام امن (ECH)'] : ['TCP Fast Open', 'Encrypted ClientHello'],
+        other_nodes_title: isFa ? ['مدیریت نودهای متصل', 'افزودن نود جدید'] : ['Linked Panels', 'Add External Node'],
+        adv_telegram: isFa ? ['توکن ربات تلگرام', 'شناسه عددی چت', 'شناسه مدیر'] : ['Bot Token', 'Chat ID', 'Admin ID'],
+        adv_cloudflare: isFa ? ['شناسه اکانت', 'توکن API', 'نام اسکریپت'] : ['Account ID', 'API Token', 'Script Name']
+      };
       adv.querySelectorAll(':scope > [data-accordion]').forEach(card => {
-        const btn = card.querySelector(':scope > button');
-        const body = card.querySelector(':scope > [data-accordion-content]');
-        if (!btn || !body) return;
-        let head = btn.querySelector('.m4-adv-head');
-        if (!head) {
+        try {
+          const btn = card.querySelector(':scope > button');
+          const body = card.querySelector(':scope > [data-accordion-content]');
+          if (!btn || !body) return;
           const titleSpan = btn.querySelector('[data-i18n]') || btn.querySelector('span');
           if (!titleSpan) return;
-          head = document.createElement('div');
-          head.className = 'm4-adv-head';
-          btn.insertBefore(head, titleSpan);
-          head.appendChild(titleSpan);
-        }
-        let opts = head.querySelector('.m4-adv-opts');
-        if (!opts) {
-          opts = document.createElement('div');
-          opts.className = 'm4-adv-opts';
-          head.appendChild(opts);
-        }
-        const labels = [];
-        body.querySelectorAll('label [data-i18n], label[data-i18n], h5[data-i18n], h4[data-i18n]').forEach(el => {
-          const key = el.getAttribute('data-i18n') || '';
-          if (/^desc_|_desc$|^ph_|_hint$|_warning$|help/.test(key)) return;
-          const txt = (el.textContent || '').replace(/\(.*?\)/g, (m) => m.length <= 16 ? m : '').trim();
-          if (txt && txt.length <= 36 && !labels.includes(txt)) labels.push(txt);
-        });
-        if (!labels.length) {
-          body.querySelectorAll('label').forEach(el => {
-            const first = el.querySelector('span');
-            const txt = ((first ? first.textContent : el.textContent) || '').trim();
-            if (txt && txt.length <= 34 && !labels.includes(txt)) labels.push(txt);
+          const titleKey = titleSpan.getAttribute('data-i18n') || '';
+          const badge = btn.querySelector('[data-i18n="adv_upstream_badge"]');
+          if (badge) badge.style.display = 'none';
+
+          let head = btn.querySelector(':scope > .m4-adv-head');
+          if (!head) {
+            head = document.createElement('div');
+            head.className = 'm4-adv-head';
+            const chevron = btn.querySelector(':scope > svg.accordion-icon');
+            btn.insertBefore(head, chevron || null);
+            head.appendChild(titleSpan);
+          }
+          // Remove empty nested wrapper divs left over from Card 4
+          btn.querySelectorAll(':scope > div:not(.m4-adv-head)').forEach(d => {
+            if (!d.textContent.trim()) d.remove();
           });
-        }
-        opts.innerHTML = labels.slice(0, 4).map(t => '<span>' + escHtml(t) + '</span>').join('');
+
+          let opts = head.querySelector('.m4-adv-opts');
+          if (!opts) {
+            opts = document.createElement('div');
+            opts.className = 'm4-adv-opts';
+            head.appendChild(opts);
+          }
+
+          let labels = fallbackMap[titleKey] || [];
+          if (!labels.length) {
+            body.querySelectorAll('label [data-i18n], label[data-i18n], h5[data-i18n], h4[data-i18n]').forEach(el => {
+              const key = el.getAttribute('data-i18n') || '';
+              if (/^desc_|_desc$|^ph_|_hint$|_warning$|help/.test(key)) return;
+              const txt = (el.textContent || '').replace(/\(.*?\)/g, (m) => m.length <= 16 ? m : '').trim();
+              if (txt && txt.length <= 36 && !labels.includes(txt)) labels.push(txt);
+            });
+          }
+          opts.innerHTML = labels.slice(0, 4).map(t => '<span>' + escHtml(t) + '</span>').join('');
+        } catch (_) {}
       });
     }
     window.__m4BuildAdvCards = buildAdvCards;
-    setTimeout(buildAdvCards, 120);
-    setTimeout(buildAdvCards, 650);
-    const origToggleAcc = window.toggleAccordion;
-    if (typeof origToggleAcc === 'function' && !origToggleAcc._m4Wrapped) {
-      const wrapped = function(btn) {
-        const card = btn && btn.closest ? btn.closest('[data-accordion]') : null;
-        origToggleAcc(btn);
-        if (card) {
-          const content = card.querySelector('[data-accordion-content]');
-          const isOpen = content && content.style.visibility !== 'hidden' && content.style.maxHeight !== '0px' && content.style.maxHeight !== '0';
-          card.classList.toggle('m4-adv-open', !!isOpen);
-        }
-      };
-      wrapped._m4Wrapped = true;
-      window.toggleAccordion = wrapped;
-    }
+    setTimeout(buildAdvCards, 80);
+    setTimeout(buildAdvCards, 450);
     // Re-sync sub-option labels on language switch
     const langObs = new MutationObserver(() => setTimeout(buildAdvCards, 80));
     langObs.observe(document.documentElement, { attributes: true, attributeFilter: ['dir', 'lang'] });
