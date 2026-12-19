@@ -4447,8 +4447,10 @@ proxyip.cmliussss.net" class="w-full px-3.5 py-2.5 font-mono text-sm resize-none
       }
 
       function getRequestsPerGb() {
+          const saved = Number(window.currentConfig?.requestsPerGb);
+          if (Number.isFinite(saved) && saved >= 1) return Math.floor(saved);
           const el = document.getElementById('cfg-reqs-per-gb');
-          const raw = el && el.value !== '' ? Number(el.value) : Number(window.currentConfig?.requestsPerGb);
+          const raw = el && el.value !== '' ? Number(el.value) : 6000;
           return Number.isFinite(raw) && raw >= 1 ? Math.floor(raw) : 6000;
       }
 
@@ -4796,6 +4798,22 @@ proxyip.cmliussss.net" class="w-full px-3.5 py-2.5 font-mono text-sm resize-none
           const selectedPorts = Array.from(document.getElementById('cfg-port')?.selectedOptions || []).map(o => o.value).join(',') || '443';
 
           const nextPass = getVal('cfg-pass', '').trim();
+          const prevReqsPerGb = Math.max(1, Number(window.currentConfig?.requestsPerGb) || 6000);
+          const nextReqsPerGb = Math.max(1, parseInt(getVal('cfg-reqs-per-gb', '6000'), 10) || 6000);
+          const rawUsers = (window.currentConfig && Array.isArray(window.currentConfig.users)) ? window.currentConfig.users : [];
+          const scaledUsers = (nextReqsPerGb !== prevReqsPerGb)
+              ? rawUsers.map(u => {
+                  const next = { ...u };
+                  if (next.limitTotalReq > 0) {
+                      next.limitTotalReq = Math.max(1, Math.round((next.limitTotalReq / prevReqsPerGb) * nextReqsPerGb));
+                  }
+                  if (next.limitDailyReq > 0) {
+                      next.limitDailyReq = Math.max(1, Math.round((next.limitDailyReq / prevReqsPerGb) * nextReqsPerGb));
+                  }
+                  return next;
+              })
+              : rawUsers;
+
           const newConfig = {
               ...(window.currentConfig || {}),
               mode: getVal('cfg-proto', 'alpha'),
@@ -4814,7 +4832,8 @@ proxyip.cmliussss.net" class="w-full px-3.5 py-2.5 font-mono text-sm resize-none
               cascade: getVal('cfg-upstream', '').trim(),
               nameStrategy: getVal('cfg-name-strategy', 'default').trim() || 'default',
               namePrefix: getVal('cfg-name-prefix', 'Core').trim() || 'Core',
-              requestsPerGb: Math.max(1, parseInt(getVal('cfg-reqs-per-gb', '6000'), 10) || 6000),
+              requestsPerGb: nextReqsPerGb,
+              _rescaledUsers: nextReqsPerGb !== prevReqsPerGb,
               enableOpt1: getChk('cfg-tfo'),
               enableOpt2: getChk('cfg-ech'),
               tgToken: getVal('cfg-tg-token', '').trim(),
@@ -4831,13 +4850,18 @@ proxyip.cmliussss.net" class="w-full px-3.5 py-2.5 font-mono text-sm resize-none
               autoUpdate: getChk('cfg-auto-update'),
               autoUpdateFormat: document.querySelector('input[name="auto-update-format"]:checked')?.value || 'normal',
               fakeConfigs: getFakeConfigsFromUI(),
-              users: (window.currentConfig && Array.isArray(window.currentConfig.users)) ? window.currentConfig.users : [],
+              users: scaledUsers,
               linkedPanels: (window.currentConfig && Array.isArray(window.currentConfig.linkedPanels)) ? window.currentConfig.linkedPanels : []
           };
 
           window.currentConfig = newConfig;
           const res = await doSaveDirectly();
           if (res.ok) {
+              delete window.currentConfig._rescaledUsers;
+              try { renderUsersTable(); } catch(_) {}
+              if (typeof window.__updateMagns4RealCharts === 'function') {
+                  try { window.__updateMagns4RealCharts(window.__lastEnrichedUsers || [], nextReqsPerGb); } catch(_) {}
+              }
               if (newConfig.masterKey && newConfig.masterKey !== sessionKey) {
                   sessionKey = newConfig.masterKey;
                   localStorage.setItem('magnus_session', JSON.stringify({ key: sessionKey, expiry: Date.now() + 86400000 }));

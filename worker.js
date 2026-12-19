@@ -2638,13 +2638,31 @@ async function handleConfigSync(request, env, ctx) {
         let nextConfig = sysConfig;
         if (data.config) {
             const preserveApiKeys = sysConfig.panelApiKeys || [];
+            const prevReqsPerGb = Math.max(1, Number(sysConfig.requestsPerGb) || 6000);
+            const alreadyRescaled = !!data.config._rescaledUsers;
             nextConfig = { ...sysConfig, ...data.config };
+            delete nextConfig._rescaledUsers;
             const parsedReqsPerGb = Number(nextConfig.requestsPerGb);
             nextConfig.requestsPerGb = Number.isFinite(parsedReqsPerGb) && parsedReqsPerGb >= 1
                 ? Math.floor(parsedReqsPerGb)
                 : 6000;
+            const needRescale = !alreadyRescaled && nextConfig.requestsPerGb !== prevReqsPerGb;
+            if (needRescale && nextConfig.limitTotalReq > 0) {
+                nextConfig.limitTotalReq = Math.max(1, Math.round((nextConfig.limitTotalReq / prevReqsPerGb) * nextConfig.requestsPerGb));
+            }
             if (Array.isArray(nextConfig.users)) {
-                nextConfig.users = nextConfig.users.map(u => ({...u}));
+                nextConfig.users = nextConfig.users.map(u => {
+                    const copy = { ...u };
+                    if (needRescale) {
+                        if (copy.limitTotalReq > 0) {
+                            copy.limitTotalReq = Math.max(1, Math.round((copy.limitTotalReq / prevReqsPerGb) * nextConfig.requestsPerGb));
+                        }
+                        if (copy.limitDailyReq > 0) {
+                            copy.limitDailyReq = Math.max(1, Math.round((copy.limitDailyReq / prevReqsPerGb) * nextConfig.requestsPerGb));
+                        }
+                    }
+                    return copy;
+                });
             }
             if (
                 preserveApiKeys.length > 0 &&
