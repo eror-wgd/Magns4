@@ -481,6 +481,7 @@ export default {
                 stats: `/${encodeURI(sysConfig.apiRoute)}/api/stats`,
                 update: `/${encodeURI(sysConfig.apiRoute)}/api/update`,
                 apiKeys: `/${encodeURI(sysConfig.apiRoute)}/api/keys`,
+                theme: `/${encodeURI(sysConfig.apiRoute)}/api/theme`,
             };
 
             const isSyncRoute = reqPath.endsWith("/api/sync");
@@ -492,6 +493,10 @@ export default {
                 reqPath === routes.update || reqPath.endsWith("/api/update");
             const isApiKeysRoute =
                 reqPath === routes.apiKeys || reqPath.endsWith("/api/keys");
+            const isThemeRoute =
+                reqPath === routes.theme ||
+                reqPath === "/api/theme" ||
+                reqPath.endsWith("/api/theme");
             const isAuthorizedRoute =
                 reqPath === routes.data ||
                 reqPath === routes.dash ||
@@ -504,33 +509,73 @@ export default {
                 isUsersRoute ||
                 isStatsRoute ||
                 isUpdateRoute ||
-                isApiKeysRoute;
+                isApiKeysRoute ||
+                isThemeRoute;
 
             if (!isTelemetryStream && !isAuthorizedRoute) {
                 return serveMaintenancePage(request, url);
             }
 
             if (!isTelemetryStream) {
-                if (reqPath === routes.api + '/theme' || url.pathname === '/api/theme') {
-                if (request.method === 'POST') {
-                    try {
-                        const body = await request.json();
-                        if (body && typeof body.theme === 'string' && /^[a-z0-9-]{2,24}$/.test(body.theme)) {
-                            sysConfig.uiTheme = body.theme;
-                            if (typeof saveConfigToDB === 'function') await saveConfigToDB();
-                        }
-                        return new Response(JSON.stringify({ ok: true, theme: sysConfig.uiTheme || 'aurora' }), {
-                            headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
-                        });
-                    } catch (e) {
-                        return new Response(JSON.stringify({ ok: false }), { status: 400, headers: { 'Content-Type': 'application/json' } });
+                if (isThemeRoute) {
+                    const corsHeaders = {
+                        "Content-Type": "application/json",
+                        "Cache-Control": "no-store, no-cache, must-revalidate",
+                        "Access-Control-Allow-Origin": "*",
+                        "Access-Control-Allow-Headers": "Content-Type, Authorization",
+                        "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+                    };
+                    if (request.method === "OPTIONS") {
+                        return new Response(null, { status: 204, headers: corsHeaders });
                     }
+                    if (env.IOT_DB) {
+                        sysConfigCacheTime = 0;
+                        await loadSysConfig(env, ctx);
+                    }
+                    if (request.method === "POST") {
+                        try {
+                            const body = await request.json();
+                            const bearer = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "").trim();
+                            const authKey = bearer || (body && typeof body.key === "string" ? body.key.trim() : "");
+                            const isAuth = !!authKey && (authKey === sysConfig.masterKey || isPanelApiKey(authKey));
+                            if (!isAuth) {
+                                return new Response(JSON.stringify({ ok: false, error: "Unauthorized" }), {
+                                    status: 401,
+                                    headers: corsHeaders,
+                                });
+                            }
+                            const nextTheme = body && typeof body.theme === "string" ? body.theme.trim() : "";
+                            if (!/^[a-z0-9-]{2,24}$/.test(nextTheme)) {
+                                return new Response(JSON.stringify({ ok: false, error: "Invalid theme" }), {
+                                    status: 400,
+                                    headers: corsHeaders,
+                                });
+                            }
+                            sysConfig.uiTheme = nextTheme;
+                            const saveRes = await cachedD1Put(env, "sys_config", JSON.stringify(sysConfig));
+                            if (!saveRes || !saveRes.ok) {
+                                return new Response(JSON.stringify({ ok: false, error: saveRes?.error || "Database write failed" }), {
+                                    status: 500,
+                                    headers: corsHeaders,
+                                });
+                            }
+                            return new Response(JSON.stringify({ ok: true, theme: sysConfig.uiTheme }), {
+                                headers: corsHeaders,
+                            });
+                        } catch (e) {
+                            return new Response(JSON.stringify({ ok: false }), { status: 400, headers: corsHeaders });
+                        }
+                    }
+                    const currentTheme = /^[a-z0-9-]{2,24}$/.test(sysConfig.uiTheme || "") ? sysConfig.uiTheme : "aurora";
+                    return new Response(JSON.stringify({ theme: currentTheme }), {
+                        headers: corsHeaders,
+                    });
                 }
-                return new Response(JSON.stringify({ theme: sysConfig.uiTheme || 'aurora' }), {
-                    headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
-                });
-            }
-            if (reqPath === routes.dash) {
+                if (reqPath === routes.dash) {
+                    if (env.IOT_DB) {
+                        sysConfigCacheTime = 0;
+                        await loadSysConfig(env, ctx);
+                    }
                     const dashRepo = (sysConfig.githubRepo || 'eror-wgd/Magns4').trim().replace(/^https?:\/\/github\.com\//, '').replace(/\.git$/, '').replace(/\/$/, '');
                     const dashboardUrl = env.DASHBOARD_URL || `https://raw.githubusercontent.com/${dashRepo}/main/dashboard.html`;
                     try {
@@ -547,7 +592,11 @@ export default {
                             html = await resp.text();
                         }
                         html = html.replace(/__CURRENT_VERSION__/g, CURRENT_VERSION);
-                        html = html.replace('</head>', `<script>window.__MAGNS4_THEME__=${JSON.stringify(sysConfig.uiTheme || 'aurora')};window.__MAGNS4_SURFACE__="panel";</script></head>`);
+                        const safeDashTheme = /^[a-z0-9-]{2,24}$/.test(sysConfig.uiTheme || '') ? sysConfig.uiTheme : 'aurora';
+                        const dashThemeScript = `<script>window.__MAGNS4_THEME__=${JSON.stringify(safeDashTheme)};window.__MAGNS4_SURFACE__="panel";</script>`;
+                        html = /<head(\s[^>]*)?>/i.test(html)
+                            ? html.replace(/<head(\s[^>]*)?>/i, (m) => m + dashThemeScript)
+                            : html.replace('</head>', dashThemeScript + '</head>');
                         if (env.IOT_DB !== undefined) {
                             html = html.replace(/__HAS_DB_WARNING__/g, '');
                             html = html.replace(/__HAS_DB_FLAG__/g, 'true');
@@ -556,7 +605,10 @@ export default {
                             html = html.replace(/__HAS_DB_FLAG__/g, 'false');
                         }
                         return new Response(html, {
-                            headers: { "Content-Type": "text/html;charset=utf-8" },
+                            headers: {
+                                "Content-Type": "text/html;charset=utf-8",
+                                "Cache-Control": "no-store, no-cache, must-revalidate",
+                            },
                         });
                     } catch (e) {
                         return new Response('Failed to load dashboard', { status: 502 });
@@ -698,7 +750,15 @@ export default {
                                     html = await resp.text();
                                 }
                                 // Inject ONLY shared theme into subscription page (Light/Dark mode stays independent!)
-                                html = html.replace('</head>', `<script>window.__MAGNS4_THEME__=${JSON.stringify(sysConfig.uiTheme || 'aurora')};window.__MAGNS4_SURFACE__="sub";</script></head>`);
+                                if (env.IOT_DB) {
+                                    sysConfigCacheTime = 0;
+                                    await loadSysConfig(env, ctx);
+                                }
+                                const safeSubTheme = /^[a-z0-9-]{2,24}$/.test(sysConfig.uiTheme || '') ? sysConfig.uiTheme : 'aurora';
+                                const subThemeScript = `<script>window.__MAGNS4_THEME__=${JSON.stringify(safeSubTheme)};window.__MAGNS4_SURFACE__="sub";</script>`;
+                                html = /<head(\s[^>]*)?>/i.test(html)
+                                    ? html.replace(/<head(\s[^>]*)?>/i, (m) => m + subThemeScript)
+                                    : html.replace('</head>', subThemeScript + '</head>');
                                 // Compute dynamic values
                                 const idClean = targetUser.id.replace(/-/g, '').toLowerCase();
                                 const sysU = sysUsageCache?.users?.[idClean] || { reqs: 0, dReqs: 0, lastDay: '' };
@@ -772,7 +832,12 @@ export default {
                                 html = html.replace(/__SYNC_RAW__/g, syncRaw);
                                 html = html.replace(/__TOTAL_PROGRESS__/g, totalProgress);
                                 html = html.replace(/__DAILY_PROGRESS__/g, dailyProgress);
-                                return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+                                return new Response(html, {
+                                    headers: {
+                                        'Content-Type': 'text/html; charset=utf-8',
+                                        'Cache-Control': 'no-store, no-cache, must-revalidate',
+                                    },
+                                });
                             } catch (e) {
                                 return new Response('Failed to load subscription page', { status: 502 });
                             }

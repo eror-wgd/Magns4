@@ -973,10 +973,11 @@ html[data-theme="glass-light"] .card {
 
   const urlTheme = new URLSearchParams(window.location.search).get('theme');
   const savedTheme = (function(){ try { return localStorage.getItem(THEME_KEY); } catch(_) { return null; } })();
-  const initialTheme = (urlTheme && urlTheme !== 'system') ? urlTheme : ((savedTheme && savedTheme !== 'system') ? savedTheme : (window.__MAGNS4_THEME__ || 'aurora'));
+  const initialTheme = (urlTheme && urlTheme !== 'system') ? urlTheme : ((window.__MAGNS4_THEME__ && window.__MAGNS4_THEME__ !== 'system') ? window.__MAGNS4_THEME__ : ((savedTheme && savedTheme !== 'system') ? savedTheme : 'aurora'));
   const initialMode = (function(){ try { return localStorage.getItem(MODE_KEY); } catch(_) { return null; } })() || 'light';
   document.documentElement.setAttribute('data-theme', initialTheme);
   document.documentElement.classList.toggle('dark', initialMode === 'dark');
+  try { localStorage.setItem(THEME_KEY, initialTheme); } catch(_) {}
 
   let activeTab = 'forecast';
 
