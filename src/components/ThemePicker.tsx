@@ -47,7 +47,7 @@ export function ThemePickerModal({
       open={open}
       onClose={onClose}
       maxWidth="max-w-3xl"
-      title={isFa ? 'انتخاب تم پنل و ساب (۲۲ تم یکپارچه)' : 'Panel & Subscription Themes (22 Synced)'}
+      title={isFa ? 'انتخاب تم پنل و ساب (۲۷ تم یکپارچه)' : 'Panel & Subscription Themes (27 Synced)'}
       subtitle={
         isFa
           ? 'با تغییر تم در این بخش، فقط پالت رنگی بین پنل و ساب همگام می‌شود؛ حالت تاریک یا روشن هر کدام کاملاً مستقل است.'

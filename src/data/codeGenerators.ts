@@ -76,7 +76,7 @@ html[data-theme="${t.id}"].dark {
 }`;
   }).join('\n\n');
 
-  return `/* Magns4 v${PANEL_VERSION} — 22 Synced Themes (Light & Dark Independent)
+  return `/* Magns4 v${PANEL_VERSION} — 27 Synced Themes (Light & Dark Independent)
  * Repo: ${GITHUB_REPO_URL}
  *
  * Synced across Panel & Sub:  data-theme via localStorage['magnus-v4-theme']
@@ -270,7 +270,7 @@ export function generateDeployGuide(): string {
 - \`version\` → نسخه \`${PANEL_VERSION}\`
 - \`wrangler.toml\` → تنظیم‌شده برای \`${GITHUB_REPO}\` با لینک‌های خام \`dashboard.html\` و \`subscription.html\`
 - \`_routes.json\` → مسیریابی Cloudflare Pages/Workers
-- \`themes-v4.css\` → ۲۲ تم (۵ کلاسیک + ۲ شیشه‌ای + ۱۵ جدید) با پشتیبانی مستقل Light و Dark
+- \`themes-v4.css\` → ۲۷ تم (۵ کلاسیک + ۷ شیشه‌ای + ۱۵ جدید) با پشتیبانی مستقل Light و Dark
 - \`src/subs/theme-sync.js\` → همگام‌سازی **فقط تم** بین پنل و ساب (حالت تاریک/روشن هر دو مستقل)
 - \`src/telegram/ui-v4.js\` → ربات تلگرام بازطراحی‌شده با دکمه‌های رنگی (\`primary\`, \`success\`, \`danger\`) و دیالوگ مدرن
 - \`patch-worker.mjs\` → اسکریپت ساخت فوری \`worker.js\` نسخه \`${PANEL_VERSION}\` متصل به \`${GITHUB_REPO}\`
@@ -287,7 +287,7 @@ node patch-worker.mjs
 
 # پوش به ریپوی Magns4
 git add .
-git commit -m "feat: upgrade to Magns4 v${PANEL_VERSION} with 22 themes, charts & redesigned bot"
+git commit -m "feat: upgrade to Magns4 v${PANEL_VERSION} with 27 themes, charts & redesigned bot"
 git push origin main
 
 # دیپلوی روی Cloudflare Worker

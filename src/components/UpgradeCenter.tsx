@@ -63,8 +63,8 @@ export function UpgradeCenter({ theme, isFa }: UpgradeCenterProps) {
     themes: {
       filename: 'themes-v4.css',
       label: 'themes-v4.css',
-      descFa: '۲۲ تم کامل (۵ کلاسیک + ۲ شیشه‌ای + ۱۵ جدید) با حالت روشن و تاریک مستقل',
-      descEn: 'All 22 themes supporting independent Light and Dark modes',
+      descFa: '۲۷ تم کامل (۵ کلاسیک + ۷ شیشه‌ای + ۱۵ جدید) با حالت روشن و تاریک مستقل',
+      descEn: 'All 27 themes supporting independent Light and Dark modes',
       content: generateThemesCss(),
     },
     sync: {

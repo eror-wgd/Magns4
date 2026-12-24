@@ -625,7 +625,7 @@ export default function App() {
                   {
                     label: isFa ? 'تم‌ها' : 'Themes',
                     value: `${THEMES.length}`,
-                    sub: isFa ? '۲ تم شیشه‌ای' : '2 glass themes',
+                    sub: isFa ? '۷ تم شیشه‌ای' : '7 glass themes',
                   },
                 ].map((kpi, idx) => (
                   <div key={idx} className="panel-card rounded-2xl p-5">
@@ -1073,7 +1073,7 @@ export default function App() {
                   <div>
                     <h3 className="flex items-center gap-2 text-lg font-bold" style={{ color: 'var(--text)' }}>
                       <Sparkles className="h-4 w-4" style={{ color: 'var(--primary)' }} />
-                      {isFa ? 'گالری کامل ۲۲ تم (شامل ۱۵ تم جدید + ۲ تم شیشه‌ای)' : 'Complete 22-Theme Gallery'}
+                      {isFa ? 'گالری کامل ۲۷ تم (شامل ۱۵ تم جدید + ۷ تم شیشه‌ای)' : 'Complete 27-Theme Gallery'}
                     </h3>
                     <p className="mt-0.5 text-xs" style={{ color: 'var(--text-muted)' }}>
                       {isFa ? 'برای تغییر هم‌زمان پنل، ساب و تمام نمودارها روی هر تم کلیک کنید' : 'Click any theme to repaint panel, sub portal, and all charts'}
